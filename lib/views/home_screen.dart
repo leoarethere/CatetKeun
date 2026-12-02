@@ -318,19 +318,27 @@ class _HomeScreenState extends State<HomeScreen> {
                   onDelete: () {
                     final deletedTx = tx;
                     provider.deleteTransaction(tx.id);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          l10n.transactionDeleted(deletedTx.title),
+                    // Di Flutter Material, SnackBar yang memiliki `action`
+                    // otomatis mengatur `persist = true` sehingga tidak pernah
+                    // hilang sendiri. Set `persist: false` agar SnackBar
+                    // otomatis tertutup setelah durasinya selesai.
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            l10n.transactionDeleted(deletedTx.title),
+                          ),
+                          persist: false,
+                          duration: const Duration(seconds: 4),
+                          action: SnackBarAction(
+                            label: l10n.undo,
+                            onPressed: () {
+                              provider.addTransaction(deletedTx);
+                            },
+                          ),
                         ),
-                        action: SnackBarAction(
-                          label: l10n.undo,
-                          onPressed: () {
-                            provider.addTransaction(deletedTx);
-                          },
-                        ),
-                      ),
-                    );
+                      );
                   },
                 ),
               );

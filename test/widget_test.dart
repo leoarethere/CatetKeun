@@ -11,6 +11,7 @@ import 'package:catat_keuangan/views/widgets/category_pie_chart.dart';
 import 'package:catat_keuangan/views/splash_screen.dart';
 import 'package:catat_keuangan/views/home_screen.dart';
 import 'package:catat_keuangan/views/widgets/app_logo.dart';
+import 'package:catat_keuangan/views/widgets/transaction_item_tile.dart';
 
 void main() {
   setUp(() {
@@ -147,5 +148,42 @@ void main() {
     // Tap legend item lagi untuk deselect
     await tester.tap(legendItem);
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('SnackBar hapus transaksi otomatis hilang setelah durasi habis',
+      (WidgetTester tester) async {
+    final provider = FinanceProvider();
+    await provider.initialize();
+
+    await tester.pumpWidget(CatetKeunApp(provider: provider));
+    await tester.pumpAndSettle();
+
+    final firstTile = find.byType(TransactionItemTile).first;
+    final deletedTitle =
+        tester.widget<TransactionItemTile>(firstTile).transaction.title;
+
+    // Pastikan tile terlihat di viewport sebelum di-swipe (karena BalanceCard
+    // dan FilterBar di atasnya bisa mendorong tile ke bawah viewport).
+    await tester.ensureVisible(firstTile);
+    await tester.pumpAndSettle();
+
+    // Swipe ke kiri untuk menghapus item pertama
+    await tester.drag(firstTile, const Offset(-500, 0));
+    await tester.pumpAndSettle();
+
+    // Konfirmasi hapus pada dialog
+    await tester.tap(find.text('Hapus'));
+    await tester.pumpAndSettle();
+
+    // SnackBar muncul dengan aksi Urungkan
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.text('Catatan "$deletedTitle" dihapus'), findsOneWidget);
+    expect(find.text('Urungkan'), findsOneWidget);
+
+    // Tunggu melewati durasi SnackBar (4 detik) lalu pastikan tertutup otomatis
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SnackBar), findsNothing);
   });
 }
