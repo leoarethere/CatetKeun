@@ -449,5 +449,55 @@
   "filterAllWallets": "Semua Saldo",
   "noCategoriesForType": "Belum ada kategori untuk tipe ini. Silakan tambah di menu Kelola Kategori.",
   "walletBreakdown": "Rincian per Jenis Uang",
-  "proportionPerWallet": "Proporsi per Jenis Uang"
+  "proportionPerWallet": "Proporsi per Jenis Uang",
+  "manageWalletsMenu": "Kelola Jenis Uang",
+  "manageWalletsTitle": "Kelola Jenis Uang",
+  "addWallet": "Tambah Jenis Uang",
+  "editWalletTitle": "Ubah Jenis Uang",
+  "walletNameLabel": "Nama Jenis Uang",
+  "walletNameHint": "Contoh: Cash, BNI, GoPay",
+  "walletNameRequired": "Nama jenis uang wajib diisi",
+  "walletAdded": "Jenis uang \"{name}\" ditambahkan",
+  "@walletAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "walletUpdated": "Jenis uang \"{name}\" diperbarui",
+  "@walletUpdated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "walletDeleted": "Jenis uang \"{name}\" dihapus",
+  "@walletDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteWalletTitle": "Hapus Jenis Uang?",
+  "deleteWalletMessage": "Apakah Anda yakin ingin menghapus jenis uang \"{name}\"?",
+  "@deleteWalletMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "walletStillUsed": "Jenis uang masih dipakai oleh {count} transaksi",
+  "@walletStillUsed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "walletInUseTooltip": "Tidak bisa dihapus (sedang dipakai)",
+  "noWalletsYet": "Belum ada jenis uang. Silakan tambah terlebih dahulu."
 }

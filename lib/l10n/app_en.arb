@@ -449,5 +449,55 @@
   "filterAllWallets": "All Wallets",
   "noCategoriesForType": "No categories for this type yet. Please add one in Manage Categories.",
   "walletBreakdown": "Breakdown by Wallet",
-  "proportionPerWallet": "Proportion by Wallet"
+  "proportionPerWallet": "Proportion by Wallet",
+  "manageWalletsMenu": "Manage Wallets",
+  "manageWalletsTitle": "Manage Wallets",
+  "addWallet": "Add Wallet",
+  "editWalletTitle": "Edit Wallet",
+  "walletNameLabel": "Wallet Name",
+  "walletNameHint": "e.g., Cash, BNI, GoPay",
+  "walletNameRequired": "Wallet name is required",
+  "walletAdded": "Wallet \"{name}\" added",
+  "@walletAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "walletUpdated": "Wallet \"{name}\" updated",
+  "@walletUpdated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "walletDeleted": "Wallet \"{name}\" deleted",
+  "@walletDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteWalletTitle": "Delete Wallet?",
+  "deleteWalletMessage": "Are you sure you want to delete wallet \"{name}\"?",
+  "@deleteWalletMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "walletStillUsed": "Wallet is still used by {count} transaction(s)",
+  "@walletStillUsed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "walletInUseTooltip": "Cannot delete (in use)",
+  "noWalletsYet": "No wallets yet. Please add one first."
 }

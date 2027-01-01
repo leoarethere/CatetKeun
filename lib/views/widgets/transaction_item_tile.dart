@@ -3,17 +3,20 @@ import '../../l10n/category_l10n.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/category.dart';
 import '../../models/transaction.dart';
+import '../../models/wallet.dart';
 import '../../utils/currency_helper.dart';
 import '../../utils/date_helper.dart';
 
 class TransactionItemTile extends StatelessWidget {
   final Transaction transaction;
+  final Wallet? wallet;
   final VoidCallback onTap;
   final VoidCallback onDelete;
 
   const TransactionItemTile({
     super.key,
     required this.transaction,
+    this.wallet,
     required this.onTap,
     required this.onDelete,
   });
@@ -121,24 +124,10 @@ class TransactionItemTile extends StatelessWidget {
                         children: [
                           Builder(
                             builder: (_) {
-                              final (badgeColor, badgeIcon, badgeLabel) =
-                                  switch (transaction.paymentMethod) {
-                                PaymentMethod.cash => (
-                                    const Color(0xFF2E7D32),
-                                    Icons.payments_rounded,
-                                    l10n.cashShort,
-                                  ),
-                                PaymentMethod.shopeePay => (
-                                    const Color(0xFFEE4D2D),
-                                    Icons.account_balance_wallet_rounded,
-                                    l10n.shopeePayShort,
-                                  ),
-                                PaymentMethod.bank => (
-                                    const Color(0xFF1565C0),
-                                    Icons.account_balance_rounded,
-                                    l10n.bankShort,
-                                  ),
-                              };
+                              final resolvedWallet = wallet ??
+                                  Wallet.getById(transaction.walletId);
+                              final badgeColor =
+                                  resolvedWallet.adaptiveColor(context);
                               return Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 5,
@@ -153,13 +142,13 @@ class TransactionItemTile extends StatelessWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Icon(
-                                      badgeIcon,
+                                      resolvedWallet.icon,
                                       size: 10,
                                       color: badgeColor,
                                     ),
                                     const SizedBox(width: 3),
                                     Text(
-                                      badgeLabel,
+                                      resolvedWallet.name,
                                       style: TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.w600,

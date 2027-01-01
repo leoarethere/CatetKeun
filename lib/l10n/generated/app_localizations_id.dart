@@ -781,4 +781,60 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get proportionPerWallet => 'Proporsi per Jenis Uang';
+
+  @override
+  String get manageWalletsMenu => 'Kelola Jenis Uang';
+
+  @override
+  String get manageWalletsTitle => 'Kelola Jenis Uang';
+
+  @override
+  String get addWallet => 'Tambah Jenis Uang';
+
+  @override
+  String get editWalletTitle => 'Ubah Jenis Uang';
+
+  @override
+  String get walletNameLabel => 'Nama Jenis Uang';
+
+  @override
+  String get walletNameHint => 'Contoh: Cash, BNI, GoPay';
+
+  @override
+  String get walletNameRequired => 'Nama jenis uang wajib diisi';
+
+  @override
+  String walletAdded(String name) {
+    return 'Jenis uang \"$name\" ditambahkan';
+  }
+
+  @override
+  String walletUpdated(String name) {
+    return 'Jenis uang \"$name\" diperbarui';
+  }
+
+  @override
+  String walletDeleted(String name) {
+    return 'Jenis uang \"$name\" dihapus';
+  }
+
+  @override
+  String get deleteWalletTitle => 'Hapus Jenis Uang?';
+
+  @override
+  String deleteWalletMessage(String name) {
+    return 'Apakah Anda yakin ingin menghapus jenis uang \"$name\"?';
+  }
+
+  @override
+  String walletStillUsed(int count) {
+    return 'Jenis uang masih dipakai oleh $count transaksi';
+  }
+
+  @override
+  String get walletInUseTooltip => 'Tidak bisa dihapus (sedang dipakai)';
+
+  @override
+  String get noWalletsYet =>
+      'Belum ada jenis uang. Silakan tambah terlebih dahulu.';
 }

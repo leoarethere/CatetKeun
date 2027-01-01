@@ -778,4 +778,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get proportionPerWallet => 'Proportion by Wallet';
+
+  @override
+  String get manageWalletsMenu => 'Manage Wallets';
+
+  @override
+  String get manageWalletsTitle => 'Manage Wallets';
+
+  @override
+  String get addWallet => 'Add Wallet';
+
+  @override
+  String get editWalletTitle => 'Edit Wallet';
+
+  @override
+  String get walletNameLabel => 'Wallet Name';
+
+  @override
+  String get walletNameHint => 'e.g., Cash, BNI, GoPay';
+
+  @override
+  String get walletNameRequired => 'Wallet name is required';
+
+  @override
+  String walletAdded(String name) {
+    return 'Wallet \"$name\" added';
+  }
+
+  @override
+  String walletUpdated(String name) {
+    return 'Wallet \"$name\" updated';
+  }
+
+  @override
+  String walletDeleted(String name) {
+    return 'Wallet \"$name\" deleted';
+  }
+
+  @override
+  String get deleteWalletTitle => 'Delete Wallet?';
+
+  @override
+  String deleteWalletMessage(String name) {
+    return 'Are you sure you want to delete wallet \"$name\"?';
+  }
+
+  @override
+  String walletStillUsed(int count) {
+    return 'Wallet is still used by $count transaction(s)';
+  }
+
+  @override
+  String get walletInUseTooltip => 'Cannot delete (in use)';
+
+  @override
+  String get noWalletsYet => 'No wallets yet. Please add one first.';
 }

@@ -314,6 +314,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   // mengurangi rebuild tile yang keluar-masuk viewport.
                   key: ValueKey(tx.id),
                   transaction: tx,
+                  wallet: provider.getWalletById(tx.walletId),
                   onTap: () => _openAddTransaction(context, tx),
                   onDelete: () {
                     final deletedTx = tx;

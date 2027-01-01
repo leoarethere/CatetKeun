@@ -4,7 +4,6 @@ import '../l10n/category_l10n.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../models/budget.dart';
 import '../models/category.dart';
-import '../models/transaction.dart';
 import '../providers/finance_provider.dart';
 import '../utils/currency_helper.dart';
 import '../utils/date_helper.dart';
@@ -429,56 +428,28 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
   List<({String label, IconData icon, Color color, int amount, int count, double percentage})>
       _computeWalletStats(BuildContext context, bool isExpense, int totalAmount) {
-    final l10n = AppLocalizations.of(context)!;
     final provider = widget.provider;
     final targetType = isExpense ? TransactionType.expense : TransactionType.income;
 
-    int countFor(PaymentMethod method) {
+    int countFor(String walletId) {
       int c = 0;
       for (final t in provider.currentMonthTransactions) {
-        if (t.type == targetType && t.paymentMethod == method) c++;
+        if (t.type == targetType && t.walletId == walletId) c++;
       }
       return c;
     }
 
-    final specs = [
-      (
-        method: PaymentMethod.cash,
-        label: l10n.cashShort,
-        icon: Icons.payments_rounded,
-        color: const Color(0xFF2E7D32),
-        amount: isExpense
-            ? provider.currentMonthCashExpense
-            : provider.currentMonthCashIncome,
-      ),
-      (
-        method: PaymentMethod.shopeePay,
-        label: l10n.shopeePayShort,
-        icon: Icons.account_balance_wallet_rounded,
-        color: const Color(0xFFEE4D2D),
-        amount: isExpense
-            ? provider.currentMonthShopeePayExpense
-            : provider.currentMonthShopeePayIncome,
-      ),
-      (
-        method: PaymentMethod.bank,
-        label: l10n.bankShort,
-        icon: Icons.account_balance_rounded,
-        color: const Color(0xFF1565C0),
-        amount: isExpense
-            ? provider.currentMonthBankExpense
-            : provider.currentMonthBankIncome,
-      ),
-    ];
-
-    return specs.map((s) {
-      final pct = totalAmount == 0 ? 0.0 : (s.amount / totalAmount) * 100.0;
+    return provider.wallets.map((w) {
+      final amount = isExpense
+          ? provider.getWalletMonthExpense(w.id)
+          : provider.getWalletMonthIncome(w.id);
+      final pct = totalAmount == 0 ? 0.0 : (amount / totalAmount) * 100.0;
       return (
-        label: s.label,
-        icon: s.icon,
-        color: s.color,
-        amount: s.amount,
-        count: countFor(s.method),
+        label: w.name,
+        icon: w.icon,
+        color: w.adaptiveColor(context),
+        amount: amount,
+        count: countFor(w.id),
         percentage: pct,
       );
     }).toList();

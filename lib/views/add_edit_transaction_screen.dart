@@ -26,7 +26,7 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
   final _formKey = GlobalKey<FormState>();
 
   late TransactionType _selectedType;
-  late PaymentMethod _selectedPaymentMethod;
+  String? _selectedWalletId;
   late TextEditingController _titleController;
   late TextEditingController _amountController;
   late TextEditingController _noteController;
@@ -43,7 +43,9 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
 
     if (initial != null) {
       _selectedType = initial.type;
-      _selectedPaymentMethod = initial.paymentMethod;
+      _selectedWalletId = provider.hasWallet(initial.walletId)
+          ? initial.walletId
+          : (provider.wallets.isNotEmpty ? provider.wallets.first.id : null);
       _titleController = TextEditingController(text: initial.title);
       _amountController = TextEditingController(
         text: CurrencyHelper.formatNumber(initial.amount),
@@ -63,7 +65,8 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
       }
     } else {
       _selectedType = TransactionType.expense;
-      _selectedPaymentMethod = PaymentMethod.cash;
+      _selectedWalletId =
+          provider.wallets.isNotEmpty ? provider.wallets.first.id : null;
       _titleController = TextEditingController();
       _amountController = TextEditingController();
       _noteController = TextEditingController();
@@ -135,6 +138,14 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
       return;
     }
 
+    final selectedWalletId = _selectedWalletId;
+    if (selectedWalletId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.noWalletsYet)),
+      );
+      return;
+    }
+
     final newTransaction = Transaction(
       id: widget.initialTransaction?.id ?? 'tx_${DateTime.now().millisecondsSinceEpoch}',
       title: _titleController.text.trim(),
@@ -143,7 +154,7 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
       category: selectedCategory,
       date: _selectedDate,
       note: _noteController.text.trim().isEmpty ? null : _noteController.text.trim(),
-      paymentMethod: _selectedPaymentMethod,
+      walletId: selectedWalletId,
     );
 
     if (isEditing) {
@@ -237,7 +248,7 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
               ),
               const SizedBox(height: 16),
 
-              // Segmented Button Jenis Uang (1. Cash, 2. ShopeePay, 3. Bank)
+              // Pilih Jenis Uang / Dompet (dinamis sesuai daftar user)
               Text(
                 l10n.paymentMethod,
                 style: theme.textTheme.labelLarge?.copyWith(
@@ -246,42 +257,55 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              SegmentedButton<PaymentMethod>(
-                segments: [
-                  ButtonSegment<PaymentMethod>(
-                    value: PaymentMethod.cash,
-                    label: Text(l10n.cashShort),
-                    icon: const Icon(Icons.payments_rounded),
-                  ),
-                  ButtonSegment<PaymentMethod>(
-                    value: PaymentMethod.shopeePay,
-                    label: Text(l10n.shopeePayShort),
-                    icon: const Icon(Icons.account_balance_wallet_rounded),
-                  ),
-                  ButtonSegment<PaymentMethod>(
-                    value: PaymentMethod.bank,
-                    label: Text(l10n.bankShort),
-                    icon: const Icon(Icons.account_balance_rounded),
-                  ),
-                ],
-                selected: {_selectedPaymentMethod},
-                onSelectionChanged: (newSelection) {
-                  setState(() {
-                    _selectedPaymentMethod = newSelection.first;
-                  });
+              Builder(
+                builder: (context) {
+                  final wallets = widget.provider.wallets;
+                  if (wallets.isEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Text(
+                        l10n.noWalletsYet,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.error,
+                        ),
+                      ),
+                    );
+                  }
+                  return Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: wallets.map((w) {
+                      final isSelected = _selectedWalletId == w.id;
+                      final displayColor = w.adaptiveColor(context);
+                      return ChoiceChip(
+                        avatar: Icon(
+                          w.icon,
+                          size: 18,
+                          color:
+                              isSelected ? colorScheme.onPrimary : displayColor,
+                        ),
+                        label: Text(w.name),
+                        selected: isSelected,
+                        selectedColor: displayColor,
+                        labelStyle: TextStyle(
+                          color: isSelected
+                              ? colorScheme.onPrimary
+                              : colorScheme.onSurface,
+                          fontWeight:
+                              isSelected ? FontWeight.bold : FontWeight.normal,
+                        ),
+                        onSelected: (selected) {
+                          if (selected) {
+                            setState(() => _selectedWalletId = w.id);
+                          }
+                        },
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      );
+                    }).toList(),
+                  );
                 },
-                style: SegmentedButton.styleFrom(
-                  selectedBackgroundColor: switch (_selectedPaymentMethod) {
-                    PaymentMethod.cash => const Color(0xFF2E7D32).withValues(alpha: 0.15),
-                    PaymentMethod.shopeePay => const Color(0xFFEE4D2D).withValues(alpha: 0.15),
-                    PaymentMethod.bank => const Color(0xFF1565C0).withValues(alpha: 0.15),
-                  },
-                  selectedForegroundColor: switch (_selectedPaymentMethod) {
-                    PaymentMethod.cash => const Color(0xFF2E7D32),
-                    PaymentMethod.shopeePay => const Color(0xFFEE4D2D),
-                    PaymentMethod.bank => const Color(0xFF1565C0),
-                  },
-                ),
               ),
               const SizedBox(height: 24),
 

@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import '../models/budget.dart';
 import '../models/category.dart';
 import '../models/transaction.dart';
+import '../models/wallet.dart';
 import 'budget_repository.dart';
 import 'category_repository.dart';
 import 'transaction_repository.dart';
@@ -186,7 +187,7 @@ class ExportImportService {
         _escapeCsv(tx.category.name),
         tx.date.toIso8601String(),
         _escapeCsv(tx.note ?? ''),
-        tx.paymentMethod.name,
+        _escapeCsv(tx.walletId),
       ];
       buffer.writeln(row.join(','));
     }
@@ -650,18 +651,9 @@ class ExportImportService {
     final categoryName = columns[4];
     final dateStr = columns[5];
     final note = columns[6].isEmpty ? null : columns[6];
-    PaymentMethod paymentMethod = PaymentMethod.cash;
-    if (columns.length >= 8) {
-      final methodStr = columns[7].trim().toLowerCase();
-      if (methodStr == 'shopeepay' ||
-          methodStr == 'uang shopeepay' ||
-          methodStr == 'digital' ||
-          methodStr == 'uang digital') {
-        paymentMethod = PaymentMethod.shopeePay;
-      } else if (methodStr == 'bank' || methodStr == 'uang bank') {
-        paymentMethod = PaymentMethod.bank;
-      }
-    }
+    final walletId = columns.length >= 8
+        ? Wallet.normalizeLegacyId(columns[7])
+        : 'cash';
 
     if (amount == null || title.isEmpty) return null;
 
@@ -689,7 +681,7 @@ class ExportImportService {
       category: category,
       date: DateTime.parse(dateStr),
       note: note,
-      paymentMethod: paymentMethod,
+      walletId: walletId,
     );
   }
 

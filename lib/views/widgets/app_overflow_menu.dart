@@ -4,6 +4,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../providers/finance_provider.dart';
 import '../budget_screen.dart';
 import '../category_management_screen.dart';
+import '../wallet_management_screen.dart';
 import 'app_page_route.dart';
 import 'export_import_sheet.dart';
 
@@ -39,6 +40,13 @@ class AppOverflowMenu extends StatelessWidget {
           child: _MenuRow(
             icon: Icons.category_outlined,
             label: l10n.manageCategoryMenu,
+          ),
+        ),
+        PopupMenuItem(
+          value: 'wallets',
+          child: _MenuRow(
+            icon: Icons.account_balance_wallet_outlined,
+            label: l10n.manageWalletsMenu,
           ),
         ),
         PopupMenuItem(
@@ -81,6 +89,13 @@ class AppOverflowMenu extends StatelessWidget {
         Navigator.of(context).push(
           AppPageRoute(
             builder: (_) => CategoryManagementScreen(provider: provider),
+          ),
+        );
+        break;
+      case 'wallets':
+        Navigator.of(context).push(
+          AppPageRoute(
+            builder: (_) => WalletManagementScreen(provider: provider),
           ),
         );
         break;

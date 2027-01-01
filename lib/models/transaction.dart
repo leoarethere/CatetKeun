@@ -1,10 +1,5 @@
 import 'category.dart';
-
-enum PaymentMethod {
-  cash,
-  shopeePay,
-  bank;
-}
+import 'wallet.dart';
 
 class Transaction {
   final String id;
@@ -14,7 +9,7 @@ class Transaction {
   final TransactionCategory category;
   final DateTime date;
   final String? note;
-  final PaymentMethod paymentMethod;
+  final String walletId;
 
   const Transaction({
     required this.id,
@@ -24,7 +19,7 @@ class Transaction {
     required this.category,
     required this.date,
     this.note,
-    this.paymentMethod = PaymentMethod.cash,
+    this.walletId = 'cash',
   });
 
   Transaction copyWith({
@@ -36,7 +31,7 @@ class Transaction {
     DateTime? date,
     String? note,
     bool clearNote = false, // Flag eksplisit untuk mengosongkan note
-    PaymentMethod? paymentMethod,
+    String? walletId,
   }) {
     return Transaction(
       id: id ?? this.id,
@@ -46,7 +41,7 @@ class Transaction {
       category: category ?? this.category,
       date: date ?? this.date,
       note: clearNote ? null : (note ?? this.note),
-      paymentMethod: paymentMethod ?? this.paymentMethod,
+      walletId: walletId ?? this.walletId,
     );
   }
 
@@ -59,7 +54,7 @@ class Transaction {
       'categoryId': category.id,
       'date': date.toIso8601String(),
       'note': note,
-      'paymentMethod': paymentMethod.name,
+      'walletId': walletId,
     };
   }
 
@@ -82,19 +77,8 @@ class Transaction {
     
     final type = TransactionType.values.byName(json['type'] as String);
 
-    PaymentMethod paymentMethod = PaymentMethod.cash;
-    final rawMethod = json['paymentMethod'] as String?;
-    if (rawMethod != null) {
-      if (rawMethod == 'digital') {
-        paymentMethod = PaymentMethod.shopeePay;
-      } else {
-        try {
-          paymentMethod = PaymentMethod.values.byName(rawMethod);
-        } catch (_) {
-          paymentMethod = PaymentMethod.cash;
-        }
-      }
-    }
+    final rawWallet = (json['walletId'] ?? json['paymentMethod']) as String?;
+    final walletId = Wallet.normalizeLegacyId(rawWallet);
 
     return Transaction(
       id: json['id'] as String,
@@ -108,7 +92,7 @@ class Transaction {
       ),
       date: DateTime.parse(json['date'] as String),
       note: json['note'] as String?,
-      paymentMethod: paymentMethod,
+      walletId: walletId,
     );
   }
 }

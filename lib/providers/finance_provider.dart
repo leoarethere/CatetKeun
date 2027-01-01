@@ -4,9 +4,11 @@ import '../l10n/generated/app_localizations.dart';
 import '../models/budget.dart';
 import '../models/category.dart';
 import '../models/transaction.dart';
+import '../models/wallet.dart';
 import '../services/budget_repository.dart';
 import '../services/category_repository.dart';
 import '../services/transaction_repository.dart';
+import '../services/wallet_repository.dart';
 import '../utils/currency_helper.dart';
 import '../utils/date_helper.dart';
 
@@ -43,16 +45,18 @@ class FinanceProvider extends ChangeNotifier {
   final TransactionRepository _repository = TransactionRepository();
   final CategoryRepository _categoryRepository = CategoryRepository();
   final BudgetRepository _budgetRepository = BudgetRepository();
+  final WalletRepository _walletRepository = WalletRepository();
   static const String _themeKey = 'app_theme_mode';
   static const String _localeKey = 'app_locale';
 
   List<Transaction> _transactions = [];
   List<TransactionCategory> _customCategories = [];
   List<Budget> _budgets = [];
+  List<Wallet> _wallets = [];
   bool _isLoading = true;
   DateTime _selectedMonth = DateTime(DateTime.now().year, DateTime.now().month);
   TransactionType? _selectedTypeFilter;
-  PaymentMethod? _selectedPaymentMethodFilter;
+  String? _selectedWalletFilter;
   String _searchQuery = '';
   ThemeMode _themeMode = ThemeMode.light;
   Locale _locale = const Locale('id');
@@ -62,12 +66,7 @@ class FinanceProvider extends ChangeNotifier {
   List<Transaction>? _cachedFilteredTransactions;
   int? _cachedCurrentMonthIncome;
   int? _cachedCurrentMonthExpense;
-  int? _cachedCurrentMonthCashIncome;
-  int? _cachedCurrentMonthCashExpense;
-  int? _cachedCurrentMonthShopeePayIncome;
-  int? _cachedCurrentMonthShopeePayExpense;
-  int? _cachedCurrentMonthBankIncome;
-  int? _cachedCurrentMonthBankExpense;
+  Map<String, ({int income, int expense})>? _cachedWalletMonthTotals;
   int? _cachedTotalBalance;
 
   void _invalidateTransactionCache() {
@@ -75,12 +74,7 @@ class FinanceProvider extends ChangeNotifier {
     _cachedFilteredTransactions = null;
     _cachedCurrentMonthIncome = null;
     _cachedCurrentMonthExpense = null;
-    _cachedCurrentMonthCashIncome = null;
-    _cachedCurrentMonthCashExpense = null;
-    _cachedCurrentMonthShopeePayIncome = null;
-    _cachedCurrentMonthShopeePayExpense = null;
-    _cachedCurrentMonthBankIncome = null;
-    _cachedCurrentMonthBankExpense = null;
+    _cachedWalletMonthTotals = null;
     _cachedTotalBalance = null;
   }
 
@@ -88,46 +82,29 @@ class FinanceProvider extends ChangeNotifier {
     if (_cachedCurrentMonthIncome != null) return;
     int inc = 0;
     int exp = 0;
-    int cashInc = 0;
-    int cashExp = 0;
-    int spayInc = 0;
-    int spayExp = 0;
-    int bankInc = 0;
-    int bankExp = 0;
+    final walletTotals = <String, ({int income, int expense})>{};
 
     for (final t in currentMonthTransactions) {
       final isInc = t.type == TransactionType.income;
+      final prev = walletTotals[t.walletId] ?? (income: 0, expense: 0);
       if (isInc) {
         inc += t.amount;
-        switch (t.paymentMethod) {
-          case PaymentMethod.cash:
-            cashInc += t.amount;
-          case PaymentMethod.shopeePay:
-            spayInc += t.amount;
-          case PaymentMethod.bank:
-            bankInc += t.amount;
-        }
+        walletTotals[t.walletId] = (
+          income: prev.income + t.amount,
+          expense: prev.expense,
+        );
       } else {
         exp += t.amount;
-        switch (t.paymentMethod) {
-          case PaymentMethod.cash:
-            cashExp += t.amount;
-          case PaymentMethod.shopeePay:
-            spayExp += t.amount;
-          case PaymentMethod.bank:
-            bankExp += t.amount;
-        }
+        walletTotals[t.walletId] = (
+          income: prev.income,
+          expense: prev.expense + t.amount,
+        );
       }
     }
 
     _cachedCurrentMonthIncome = inc;
     _cachedCurrentMonthExpense = exp;
-    _cachedCurrentMonthCashIncome = cashInc;
-    _cachedCurrentMonthCashExpense = cashExp;
-    _cachedCurrentMonthShopeePayIncome = spayInc;
-    _cachedCurrentMonthShopeePayExpense = spayExp;
-    _cachedCurrentMonthBankIncome = bankInc;
-    _cachedCurrentMonthBankExpense = bankExp;
+    _cachedWalletMonthTotals = walletTotals;
   }
 
   bool get isLoading => _isLoading;
@@ -135,11 +112,12 @@ class FinanceProvider extends ChangeNotifier {
   Locale get locale => _locale;
   DateTime get selectedMonth => _selectedMonth;
   TransactionType? get selectedTypeFilter => _selectedTypeFilter;
-  PaymentMethod? get selectedPaymentMethodFilter => _selectedPaymentMethodFilter;
+  String? get selectedWalletFilter => _selectedWalletFilter;
   String get searchQuery => _searchQuery;
   List<Transaction> get allTransactions => _transactions;
   List<TransactionCategory> get customCategories => _customCategories;
   List<Budget> get budgets => List.unmodifiable(_budgets);
+  List<Wallet> get wallets => List.unmodifiable(_wallets);
 
   Future<void> initialize() async {
     _isLoading = true;
@@ -156,10 +134,12 @@ class FinanceProvider extends ChangeNotifier {
     final results = await Future.wait([
       _repository.loadTransactions(customCategories: _customCategories),
       _budgetRepository.loadBudgets(),
+      _walletRepository.loadWallets(),
     ]);
 
     _transactions = results[0] as List<Transaction>;
     _budgets = results[1] as List<Budget>;
+    _wallets = results[2] as List<Wallet>;
 
     _invalidateTransactionCache();
 
@@ -183,10 +163,12 @@ class FinanceProvider extends ChangeNotifier {
     final results = await Future.wait([
       _repository.loadTransactions(customCategories: _customCategories),
       _budgetRepository.loadBudgets(),
+      _walletRepository.loadWallets(),
     ]);
 
     _transactions = results[0] as List<Transaction>;
     _budgets = results[1] as List<Budget>;
+    _wallets = results[2] as List<Wallet>;
     _invalidateTransactionCache();
     notifyListeners();
   }
@@ -330,9 +312,9 @@ class FinanceProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setPaymentMethodFilter(PaymentMethod? method) {
-    if (_selectedPaymentMethodFilter == method) return;
-    _selectedPaymentMethodFilter = method;
+  void setWalletFilter(String? walletId) {
+    if (_selectedWalletFilter == walletId) return;
+    _selectedWalletFilter = walletId;
     _cachedFilteredTransactions = null;
     notifyListeners();
   }
@@ -365,7 +347,7 @@ class FinanceProvider extends ChangeNotifier {
     final list = currentMonthTransactions.where((t) {
       final matchesType = _selectedTypeFilter == null || t.type == _selectedTypeFilter;
       final matchesMethod =
-          _selectedPaymentMethodFilter == null || t.paymentMethod == _selectedPaymentMethodFilter;
+          _selectedWalletFilter == null || t.walletId == _selectedWalletFilter;
       final matchesQuery = queryLower.isEmpty ||
           t.title.toLowerCase().contains(queryLower) ||
           (t.note?.toLowerCase().contains(queryLower) ?? false) ||
@@ -411,68 +393,25 @@ class FinanceProvider extends ChangeNotifier {
     return _cachedTotalBalance = balance;
   }
 
-  // ==================== CASH (UANG CASH / TUNAI) ====================
+  // ==================== JENIS UANG / DOMPET (WALLETS) ====================
 
-  int get currentMonthCashIncome {
+  int getWalletMonthIncome(String walletId) {
     _ensureMonthTotalsCached();
-    return _cachedCurrentMonthCashIncome!;
+    return _cachedWalletMonthTotals![walletId]?.income ?? 0;
   }
 
-  int get currentMonthCashExpense {
+  int getWalletMonthExpense(String walletId) {
     _ensureMonthTotalsCached();
-    return _cachedCurrentMonthCashExpense!;
+    return _cachedWalletMonthTotals![walletId]?.expense ?? 0;
   }
 
-  int get currentMonthCashBalance => currentMonthCashIncome - currentMonthCashExpense;
+  int getWalletMonthBalance(String walletId) =>
+      getWalletMonthIncome(walletId) - getWalletMonthExpense(walletId);
 
-  int get totalCashBalance {
-    final totalInc = _transactions
-        .where((t) => t.paymentMethod == PaymentMethod.cash && t.type == TransactionType.income)
-        .fold(0, (sum, t) => sum + t.amount);
-    final totalExp = _transactions
-        .where((t) => t.paymentMethod == PaymentMethod.cash && t.type == TransactionType.expense)
-        .fold(0, (sum, t) => sum + t.amount);
-    return totalInc - totalExp;
-  }
-
-  // ==================== SHOPEEPAY (UANG SHOPEEPAY) ====================
-
-  int get currentMonthShopeePayIncome {
-    _ensureMonthTotalsCached();
-    return _cachedCurrentMonthShopeePayIncome!;
-  }
-
-  int get currentMonthShopeePayExpense {
-    _ensureMonthTotalsCached();
-    return _cachedCurrentMonthShopeePayExpense!;
-  }
-
-  int get currentMonthShopeePayBalance =>
-      currentMonthShopeePayIncome - currentMonthShopeePayExpense;
-
-  int get totalShopeePayBalance => _totalBalanceByMethod(PaymentMethod.shopeePay);
-
-  // ==================== BANK (UANG BANK) ====================
-
-  int get currentMonthBankIncome {
-    _ensureMonthTotalsCached();
-    return _cachedCurrentMonthBankIncome!;
-  }
-
-  int get currentMonthBankExpense {
-    _ensureMonthTotalsCached();
-    return _cachedCurrentMonthBankExpense!;
-  }
-
-  int get currentMonthBankBalance =>
-      currentMonthBankIncome - currentMonthBankExpense;
-
-  int get totalBankBalance => _totalBalanceByMethod(PaymentMethod.bank);
-
-  int _totalBalanceByMethod(PaymentMethod method) {
+  int getWalletTotalBalance(String walletId) {
     int balance = 0;
     for (final t in _transactions) {
-      if (t.paymentMethod != method) continue;
+      if (t.walletId != walletId) continue;
       if (t.type == TransactionType.income) {
         balance += t.amount;
       } else {
@@ -480,6 +419,75 @@ class FinanceProvider extends ChangeNotifier {
       }
     }
     return balance;
+  }
+
+  Wallet getWalletById(String id) {
+    return Wallet.getById(id, wallets: _wallets);
+  }
+
+  bool hasWallet(String id) {
+    return _wallets.any((w) => w.id == id);
+  }
+
+  int getWalletUsageCount(String walletId) {
+    return _transactions.where((t) => t.walletId == walletId).length;
+  }
+
+  WalletDeleteCheck canDeleteWallet(Wallet wallet) {
+    final usageCount = getWalletUsageCount(wallet.id);
+    if (usageCount > 0) {
+      return WalletDeleteCheck(
+        error: WalletError.inUse,
+        usageCount: usageCount,
+      );
+    }
+    return const WalletDeleteCheck();
+  }
+
+  Future<Wallet> addWallet({
+    required String name,
+    required IconData icon,
+    required Color color,
+  }) async {
+    final newWallet = Wallet(
+      id: _walletRepository.generateId(),
+      name: name.trim(),
+      icon: icon,
+      color: color,
+    );
+    _wallets.add(newWallet);
+    await _walletRepository.saveWallets(_wallets);
+    notifyListeners();
+    return newWallet;
+  }
+
+  Future<void> updateWallet(Wallet wallet) async {
+    final index = _wallets.indexWhere((w) => w.id == wallet.id);
+    if (index != -1) {
+      _wallets[index] = wallet;
+      await _walletRepository.saveWallets(_wallets);
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteWallet(String walletId) async {
+    Wallet? found;
+    for (final w in _wallets) {
+      if (w.id == walletId) {
+        found = w;
+        break;
+      }
+    }
+    final wallet = found ?? (throw const WalletException(WalletError.notFound));
+
+    final check = canDeleteWallet(wallet);
+    if (!check.canDelete) {
+      throw WalletException(check.error!, usageCount: check.usageCount);
+    }
+
+    _wallets.removeWhere((w) => w.id == walletId);
+    await _walletRepository.saveWallets(_wallets);
+    notifyListeners();
   }
 
   // Statistik Kategori untuk Pengeluaran bulan ini

@@ -1459,6 +1459,96 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Proporsi per Jenis Uang'**
   String get proportionPerWallet;
+
+  /// No description provided for @manageWalletsMenu.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola Jenis Uang'**
+  String get manageWalletsMenu;
+
+  /// No description provided for @manageWalletsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola Jenis Uang'**
+  String get manageWalletsTitle;
+
+  /// No description provided for @addWallet.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah Jenis Uang'**
+  String get addWallet;
+
+  /// No description provided for @editWalletTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah Jenis Uang'**
+  String get editWalletTitle;
+
+  /// No description provided for @walletNameLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama Jenis Uang'**
+  String get walletNameLabel;
+
+  /// No description provided for @walletNameHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Contoh: Cash, BNI, GoPay'**
+  String get walletNameHint;
+
+  /// No description provided for @walletNameRequired.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama jenis uang wajib diisi'**
+  String get walletNameRequired;
+
+  /// No description provided for @walletAdded.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis uang \"{name}\" ditambahkan'**
+  String walletAdded(String name);
+
+  /// No description provided for @walletUpdated.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis uang \"{name}\" diperbarui'**
+  String walletUpdated(String name);
+
+  /// No description provided for @walletDeleted.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis uang \"{name}\" dihapus'**
+  String walletDeleted(String name);
+
+  /// No description provided for @deleteWalletTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus Jenis Uang?'**
+  String get deleteWalletTitle;
+
+  /// No description provided for @deleteWalletMessage.
+  ///
+  /// In id, this message translates to:
+  /// **'Apakah Anda yakin ingin menghapus jenis uang \"{name}\"?'**
+  String deleteWalletMessage(String name);
+
+  /// No description provided for @walletStillUsed.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis uang masih dipakai oleh {count} transaksi'**
+  String walletStillUsed(int count);
+
+  /// No description provided for @walletInUseTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak bisa dihapus (sedang dipakai)'**
+  String get walletInUseTooltip;
+
+  /// No description provided for @noWalletsYet.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada jenis uang. Silakan tambah terlebih dahulu.'**
+  String get noWalletsYet;
 }
 
 class _AppLocalizationsDelegate

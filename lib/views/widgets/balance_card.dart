@@ -19,9 +19,7 @@ class BalanceCard extends StatelessWidget {
     final income = provider.currentMonthIncome;
     final expense = provider.currentMonthExpense;
 
-    final cashBalance = provider.currentMonthCashBalance;
-    final shopeePayBalance = provider.currentMonthShopeePayBalance;
-    final bankBalance = provider.currentMonthBankBalance;
+    final wallets = provider.wallets;
 
     return Container(
       width: double.infinity,
@@ -102,34 +100,22 @@ class BalanceCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
 
-          // Tampilan Vertikal 3 Jenis Uang: 1. Cash, 2. ShopeePay, 3. Bank
-          Column(
-            children: [
-              _buildWalletCard(
-                context: context,
-                title: l10n.cashShort,
-                balance: cashBalance,
-                icon: Icons.payments_rounded,
-                accentColor: const Color(0xFF2E7D32),
-              ),
-              const SizedBox(height: 8),
-              _buildWalletCard(
-                context: context,
-                title: l10n.shopeePayShort,
-                balance: shopeePayBalance,
-                icon: Icons.account_balance_wallet_rounded,
-                accentColor: const Color(0xFFEE4D2D),
-              ),
-              const SizedBox(height: 8),
-              _buildWalletCard(
-                context: context,
-                title: l10n.bankShort,
-                balance: bankBalance,
-                icon: Icons.account_balance_rounded,
-                accentColor: const Color(0xFF1565C0),
-              ),
-            ],
-          ),
+          // Tampilan Vertikal Jenis Uang / Dompet (dinamis sesuai daftar user)
+          if (wallets.isNotEmpty)
+            Column(
+              children: [
+                for (int i = 0; i < wallets.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 8),
+                  _buildWalletCard(
+                    context: context,
+                    title: wallets[i].name,
+                    balance: provider.getWalletMonthBalance(wallets[i].id),
+                    icon: wallets[i].icon,
+                    accentColor: wallets[i].adaptiveColor(context),
+                  ),
+                ],
+              ],
+            ),
           const SizedBox(height: 14),
           const Divider(height: 1, thickness: 0.8),
           const SizedBox(height: 12),
