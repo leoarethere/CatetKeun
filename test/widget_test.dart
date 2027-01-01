@@ -158,12 +158,15 @@ void main() {
     await tester.pumpWidget(CatetKeunApp(provider: provider));
     await tester.pumpAndSettle();
 
+    // Scroll ke bawah agar TransactionItemTile pertama masuk ke viewport
+    // (karena BalanceCard dan FilterBar di atasnya mendorong list ke bawah).
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+    await tester.pumpAndSettle();
+
     final firstTile = find.byType(TransactionItemTile).first;
     final deletedTitle =
         tester.widget<TransactionItemTile>(firstTile).transaction.title;
 
-    // Pastikan tile terlihat di viewport sebelum di-swipe (karena BalanceCard
-    // dan FilterBar di atasnya bisa mendorong tile ke bawah viewport).
     await tester.ensureVisible(firstTile);
     await tester.pumpAndSettle();
 

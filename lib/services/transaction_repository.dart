@@ -127,7 +127,7 @@ class TransactionRepository {
         category: TransactionCategory.getById('inc_salary'),
         date: DateTime(now.year, now.month, now.day - 3, 9, 0),
         note: 'Transfer gaji kantor',
-        paymentMethod: PaymentMethod.digital,
+        paymentMethod: PaymentMethod.bank,
       ),
       Transaction(
         id: 'sample_2',
@@ -147,7 +147,7 @@ class TransactionRepository {
         category: TransactionCategory.getById('exp_transport'),
         date: DateTime(now.year, now.month, now.day - 1, 8, 15),
         note: 'Isi Pertamax',
-        paymentMethod: PaymentMethod.digital,
+        paymentMethod: PaymentMethod.shopeePay,
       ),
       Transaction(
         id: 'sample_4',
@@ -167,7 +167,7 @@ class TransactionRepository {
         category: TransactionCategory.getById('inc_business'),
         date: DateTime(now.year, now.month, now.day, 15, 0),
         note: 'Desain UI freelance',
-        paymentMethod: PaymentMethod.digital,
+        paymentMethod: PaymentMethod.bank,
       ),
     ];
   }

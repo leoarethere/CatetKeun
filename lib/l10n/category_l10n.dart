@@ -43,10 +43,16 @@ String categoryDeleteErrorMessage(AppLocalizations l10n, Object error) {
 /// buatan pengguna ditampilkan apa adanya.
 extension CategoryL10n on TransactionCategory {
   String localized(BuildContext context) {
-    if (isCustom) return name;
-
     final l10n = AppLocalizations.of(context);
     if (l10n == null) return name;
+
+    // Jika kategori awal belum diubah namanya oleh pengguna, tetap terjemahkan
+    // sesuai bahasa aktif. Jika sudah diedit namanya, tampilkan nama barunya.
+    for (final def in TransactionCategory.allDefaultCategories) {
+      if (def.id == id && def.name != name) {
+        return name;
+      }
+    }
 
     switch (id) {
       case 'exp_food':

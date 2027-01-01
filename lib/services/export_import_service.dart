@@ -653,8 +653,13 @@ class ExportImportService {
     PaymentMethod paymentMethod = PaymentMethod.cash;
     if (columns.length >= 8) {
       final methodStr = columns[7].trim().toLowerCase();
-      if (methodStr == 'digital' || methodStr == 'uang digital') {
-        paymentMethod = PaymentMethod.digital;
+      if (methodStr == 'shopeepay' ||
+          methodStr == 'uang shopeepay' ||
+          methodStr == 'digital' ||
+          methodStr == 'uang digital') {
+        paymentMethod = PaymentMethod.shopeePay;
+      } else if (methodStr == 'bank' || methodStr == 'uang bank') {
+        paymentMethod = PaymentMethod.bank;
       }
     }
 

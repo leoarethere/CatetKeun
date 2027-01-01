@@ -436,12 +436,16 @@
   "sampleSideJobNote": "Freelance UI design",
 
   "paymentMethod": "Money Type",
-  "cash": "Cash Money",
-  "digital": "Digital Money",
+  "cash": "Cash",
+  "shopeePay": "ShopeePay",
+  "bank": "Bank",
   "cashShort": "Cash",
-  "digitalShort": "Digital",
+  "shopeePayShort": "ShopeePay",
+  "bankShort": "Bank",
   "cashBalance": "Cash Balance",
-  "digitalBalance": "Digital Balance",
+  "shopeePayBalance": "ShopeePay Balance",
+  "bankBalance": "Bank Balance",
   "grandTotalBalance": "Grand Total",
-  "filterAllWallets": "All Wallets"
+  "filterAllWallets": "All Wallets",
+  "noCategoriesForType": "No categories for this type yet. Please add one in Manage Categories."
 }

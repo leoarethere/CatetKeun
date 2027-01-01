@@ -74,7 +74,7 @@ void main() {
       expect(provider.allTransactions.length, initialCount);
     });
 
-    test('Separates Cash and Digital while correctly calculating grand totals', () async {
+    test('Separates Cash, ShopeePay, and Bank while correctly calculating grand totals', () async {
       final provider = FinanceProvider();
       await provider.initialize();
 
@@ -106,25 +106,46 @@ void main() {
         paymentMethod: PaymentMethod.cash,
       ));
 
-      // Digital transactions: Masuk 500.000, Keluar 100.000 -> Saldo Digital 400.000
+      // ShopeePay transactions: Masuk 500.000, Keluar 100.000 -> Saldo ShopeePay 400.000
       await provider.addTransaction(Transaction(
-        id: 'tx_digital_in',
-        title: 'Digital Masuk',
+        id: 'tx_spay_in',
+        title: 'ShopeePay Masuk',
         amount: 500000,
         type: TransactionType.income,
         category: TransactionCategory.getById('inc_salary'),
         date: now,
-        paymentMethod: PaymentMethod.digital,
+        paymentMethod: PaymentMethod.shopeePay,
       ));
 
       await provider.addTransaction(Transaction(
-        id: 'tx_digital_out',
-        title: 'Digital Keluar',
+        id: 'tx_spay_out',
+        title: 'ShopeePay Keluar',
         amount: 100000,
         type: TransactionType.expense,
         category: TransactionCategory.getById('exp_shopping'),
         date: now,
-        paymentMethod: PaymentMethod.digital,
+        paymentMethod: PaymentMethod.shopeePay,
+      ));
+
+      // Bank transactions: Masuk 1.000.000, Keluar 250.000 -> Saldo Bank 750.000
+      await provider.addTransaction(Transaction(
+        id: 'tx_bank_in',
+        title: 'Bank Masuk',
+        amount: 1000000,
+        type: TransactionType.income,
+        category: TransactionCategory.getById('inc_salary'),
+        date: now,
+        paymentMethod: PaymentMethod.bank,
+      ));
+
+      await provider.addTransaction(Transaction(
+        id: 'tx_bank_out',
+        title: 'Bank Keluar',
+        amount: 250000,
+        type: TransactionType.expense,
+        category: TransactionCategory.getById('exp_bills'),
+        date: now,
+        paymentMethod: PaymentMethod.bank,
       ));
 
       // Check Cash metrics
@@ -133,31 +154,41 @@ void main() {
       expect(provider.currentMonthCashBalance, 150000);
       expect(provider.totalCashBalance, 150000);
 
-      // Check Digital metrics
-      expect(provider.currentMonthDigitalIncome, 500000);
-      expect(provider.currentMonthDigitalExpense, 100000);
-      expect(provider.currentMonthDigitalBalance, 400000);
-      expect(provider.totalDigitalBalance, 400000);
+      // Check ShopeePay metrics
+      expect(provider.currentMonthShopeePayIncome, 500000);
+      expect(provider.currentMonthShopeePayExpense, 100000);
+      expect(provider.currentMonthShopeePayBalance, 400000);
+      expect(provider.totalShopeePayBalance, 400000);
 
-      // Check Grand Totals (Cash + Digital tetap ditotal semuanya)
-      expect(provider.currentMonthIncome, 700000);
-      expect(provider.currentMonthExpense, 150000);
-      expect(provider.currentMonthBalance, 550000);
-      expect(provider.totalBalance, 550000);
+      // Check Bank metrics
+      expect(provider.currentMonthBankIncome, 1000000);
+      expect(provider.currentMonthBankExpense, 250000);
+      expect(provider.currentMonthBankBalance, 750000);
+      expect(provider.totalBankBalance, 750000);
+
+      // Check Grand Totals (Cash + ShopeePay + Bank)
+      expect(provider.currentMonthIncome, 1700000);
+      expect(provider.currentMonthExpense, 400000);
+      expect(provider.currentMonthBalance, 1300000);
+      expect(provider.totalBalance, 1300000);
 
       // Check Filtering by PaymentMethod
-      expect(provider.filteredTransactions.length, 4);
+      expect(provider.filteredTransactions.length, 6);
 
       provider.setPaymentMethodFilter(PaymentMethod.cash);
       expect(provider.filteredTransactions.length, 2);
       expect(provider.filteredTransactions.every((t) => t.paymentMethod == PaymentMethod.cash), isTrue);
 
-      provider.setPaymentMethodFilter(PaymentMethod.digital);
+      provider.setPaymentMethodFilter(PaymentMethod.shopeePay);
       expect(provider.filteredTransactions.length, 2);
-      expect(provider.filteredTransactions.every((t) => t.paymentMethod == PaymentMethod.digital), isTrue);
+      expect(provider.filteredTransactions.every((t) => t.paymentMethod == PaymentMethod.shopeePay), isTrue);
+
+      provider.setPaymentMethodFilter(PaymentMethod.bank);
+      expect(provider.filteredTransactions.length, 2);
+      expect(provider.filteredTransactions.every((t) => t.paymentMethod == PaymentMethod.bank), isTrue);
 
       provider.setPaymentMethodFilter(null);
-      expect(provider.filteredTransactions.length, 4);
+      expect(provider.filteredTransactions.length, 6);
     });
 
     test('Transaction serialization handles PaymentMethod with backward compatibility', () {
@@ -174,10 +205,22 @@ void main() {
       expect(jsonCash['paymentMethod'], 'cash');
       expect(Transaction.fromJson(jsonCash).paymentMethod, PaymentMethod.cash);
 
-      final txDigital = txCash.copyWith(paymentMethod: PaymentMethod.digital);
-      final jsonDigital = txDigital.toJson();
-      expect(jsonDigital['paymentMethod'], 'digital');
-      expect(Transaction.fromJson(jsonDigital).paymentMethod, PaymentMethod.digital);
+      final txShopeePay = txCash.copyWith(paymentMethod: PaymentMethod.shopeePay);
+      final jsonShopeePay = txShopeePay.toJson();
+      expect(jsonShopeePay['paymentMethod'], 'shopeePay');
+      expect(Transaction.fromJson(jsonShopeePay).paymentMethod, PaymentMethod.shopeePay);
+
+      final txBank = txCash.copyWith(paymentMethod: PaymentMethod.bank);
+      final jsonBank = txBank.toJson();
+      expect(jsonBank['paymentMethod'], 'bank');
+      expect(Transaction.fromJson(jsonBank).paymentMethod, PaymentMethod.bank);
+
+      // Legacy 'digital' maps to shopeePay
+      final legacyDigitalJson = {
+        ...jsonCash,
+        'paymentMethod': 'digital',
+      };
+      expect(Transaction.fromJson(legacyDigitalJson).paymentMethod, PaymentMethod.shopeePay);
 
       // Legacy JSON without paymentMethod defaults to cash
       final legacyJson = {
@@ -190,6 +233,28 @@ void main() {
       };
       final parsedLegacy = Transaction.fromJson(legacyJson);
       expect(parsedLegacy.paymentMethod, PaymentMethod.cash);
+    });
+
+    test('Initial seeded categories are unlocked and can be edited or deleted when unused', () async {
+      final provider = FinanceProvider();
+      await provider.initialize();
+
+      // Clear sample transactions so categories are unused
+      for (final tx in List.of(provider.allTransactions)) {
+        await provider.deleteTransaction(tx.id);
+      }
+
+      final expenseCategories = provider.getCategoriesByType(TransactionType.expense);
+      expect(expenseCategories, isNotEmpty);
+
+      final target = expenseCategories.first;
+      expect(provider.canDeleteCategory(target).canDelete, isTrue);
+
+      await provider.updateCategory(target.copyWith(name: 'Kuliner'));
+      expect(provider.getCategoryById(target.id).name, 'Kuliner');
+
+      await provider.deleteCategory(target.id);
+      expect(provider.hasCategory(target.id), isFalse);
     });
   });
 }

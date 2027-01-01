@@ -117,42 +117,57 @@ class TransactionItemTile extends StatelessWidget {
                       const SizedBox(height: 3),
                       Row(
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                            margin: const EdgeInsets.only(right: 6),
-                            decoration: BoxDecoration(
-                              color: transaction.paymentMethod == PaymentMethod.cash
-                                  ? const Color(0xFF2E7D32).withValues(alpha: 0.12)
-                                  : const Color(0xFF1565C0).withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  transaction.paymentMethod == PaymentMethod.cash
-                                      ? Icons.payments_rounded
-                                      : Icons.account_balance_wallet_rounded,
-                                  size: 10,
-                                  color: transaction.paymentMethod == PaymentMethod.cash
-                                      ? const Color(0xFF2E7D32)
-                                      : const Color(0xFF1565C0),
-                                ),
-                                const SizedBox(width: 3),
-                                Text(
-                                  transaction.paymentMethod == PaymentMethod.cash
-                                      ? l10n.cashShort
-                                      : l10n.digitalShort,
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w600,
-                                    color: transaction.paymentMethod == PaymentMethod.cash
-                                        ? const Color(0xFF2E7D32)
-                                        : const Color(0xFF1565C0),
+                          Builder(
+                            builder: (_) {
+                              final (badgeColor, badgeIcon, badgeLabel) =
+                                  switch (transaction.paymentMethod) {
+                                PaymentMethod.cash => (
+                                    const Color(0xFF2E7D32),
+                                    Icons.payments_rounded,
+                                    l10n.cashShort,
                                   ),
+                                PaymentMethod.shopeePay => (
+                                    const Color(0xFFEE4D2D),
+                                    Icons.account_balance_wallet_rounded,
+                                    l10n.shopeePayShort,
+                                  ),
+                                PaymentMethod.bank => (
+                                    const Color(0xFF1565C0),
+                                    Icons.account_balance_rounded,
+                                    l10n.bankShort,
+                                  ),
+                              };
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 5,
+                                  vertical: 1.5,
                                 ),
-                              ],
-                            ),
+                                margin: const EdgeInsets.only(right: 6),
+                                decoration: BoxDecoration(
+                                  color: badgeColor.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      badgeIcon,
+                                      size: 10,
+                                      color: badgeColor,
+                                    ),
+                                    const SizedBox(width: 3),
+                                    Text(
+                                      badgeLabel,
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                        color: badgeColor,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
                           ),
                           Flexible(
                             child: Text(

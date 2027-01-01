@@ -737,26 +737,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentMethod => 'Money Type';
 
   @override
-  String get cash => 'Cash Money';
+  String get cash => 'Cash';
 
   @override
-  String get digital => 'Digital Money';
+  String get shopeePay => 'ShopeePay';
+
+  @override
+  String get bank => 'Bank';
 
   @override
   String get cashShort => 'Cash';
 
   @override
-  String get digitalShort => 'Digital';
+  String get shopeePayShort => 'ShopeePay';
+
+  @override
+  String get bankShort => 'Bank';
 
   @override
   String get cashBalance => 'Cash Balance';
 
   @override
-  String get digitalBalance => 'Digital Balance';
+  String get shopeePayBalance => 'ShopeePay Balance';
+
+  @override
+  String get bankBalance => 'Bank Balance';
 
   @override
   String get grandTotalBalance => 'Grand Total';
 
   @override
   String get filterAllWallets => 'All Wallets';
+
+  @override
+  String get noCategoriesForType =>
+      'No categories for this type yet. Please add one in Manage Categories.';
 }

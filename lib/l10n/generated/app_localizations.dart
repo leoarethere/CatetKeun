@@ -1382,11 +1382,17 @@ abstract class AppLocalizations {
   /// **'Uang Cash'**
   String get cash;
 
-  /// No description provided for @digital.
+  /// No description provided for @shopeePay.
   ///
   /// In id, this message translates to:
-  /// **'Uang Digital'**
-  String get digital;
+  /// **'Uang ShopeePay'**
+  String get shopeePay;
+
+  /// No description provided for @bank.
+  ///
+  /// In id, this message translates to:
+  /// **'Uang Bank'**
+  String get bank;
 
   /// No description provided for @cashShort.
   ///
@@ -1394,11 +1400,17 @@ abstract class AppLocalizations {
   /// **'Cash'**
   String get cashShort;
 
-  /// No description provided for @digitalShort.
+  /// No description provided for @shopeePayShort.
   ///
   /// In id, this message translates to:
-  /// **'Digital'**
-  String get digitalShort;
+  /// **'ShopeePay'**
+  String get shopeePayShort;
+
+  /// No description provided for @bankShort.
+  ///
+  /// In id, this message translates to:
+  /// **'Bank'**
+  String get bankShort;
 
   /// No description provided for @cashBalance.
   ///
@@ -1406,11 +1418,17 @@ abstract class AppLocalizations {
   /// **'Saldo Cash'**
   String get cashBalance;
 
-  /// No description provided for @digitalBalance.
+  /// No description provided for @shopeePayBalance.
   ///
   /// In id, this message translates to:
-  /// **'Saldo Digital'**
-  String get digitalBalance;
+  /// **'Saldo ShopeePay'**
+  String get shopeePayBalance;
+
+  /// No description provided for @bankBalance.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo Bank'**
+  String get bankBalance;
 
   /// No description provided for @grandTotalBalance.
   ///
@@ -1423,6 +1441,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Semua Saldo'**
   String get filterAllWallets;
+
+  /// No description provided for @noCategoriesForType.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada kategori untuk tipe ini. Silakan tambah di menu Kelola Kategori.'**
+  String get noCategoriesForType;
 }
 
 class _AppLocalizationsDelegate

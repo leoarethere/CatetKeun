@@ -437,11 +437,15 @@
 
   "paymentMethod": "Jenis Uang",
   "cash": "Uang Cash",
-  "digital": "Uang Digital",
+  "shopeePay": "Uang ShopeePay",
+  "bank": "Uang Bank",
   "cashShort": "Cash",
-  "digitalShort": "Digital",
+  "shopeePayShort": "ShopeePay",
+  "bankShort": "Bank",
   "cashBalance": "Saldo Cash",
-  "digitalBalance": "Saldo Digital",
+  "shopeePayBalance": "Saldo ShopeePay",
+  "bankBalance": "Saldo Bank",
   "grandTotalBalance": "Total Keseluruhan",
-  "filterAllWallets": "Semua Saldo"
+  "filterAllWallets": "Semua Saldo",
+  "noCategoriesForType": "Belum ada kategori untuk tipe ini. Silakan tambah di menu Kelola Kategori."
 }

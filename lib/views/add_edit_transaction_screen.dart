@@ -31,7 +31,7 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
   late TextEditingController _amountController;
   late TextEditingController _noteController;
   late DateTime _selectedDate;
-  late TransactionCategory _selectedCategory;
+  TransactionCategory? _selectedCategory;
 
   bool get isEditing => widget.initialTransaction != null;
 
@@ -68,7 +68,8 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
       _amountController = TextEditingController();
       _noteController = TextEditingController();
       _selectedDate = DateTime.now();
-      _selectedCategory = TransactionCategory.defaultExpenseCategories.first;
+      final categories = provider.getCategoriesByType(_selectedType);
+      _selectedCategory = categories.isNotEmpty ? categories.first : null;
     }
   }
 
@@ -85,12 +86,8 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
     if (newType != _selectedType) {
       setState(() {
         _selectedType = newType;
-        // Ganti kategori default sesuai tipe baru
-        if (_selectedType == TransactionType.expense) {
-          _selectedCategory = TransactionCategory.defaultExpenseCategories.first;
-        } else {
-          _selectedCategory = TransactionCategory.defaultIncomeCategories.first;
-        }
+        final categories = widget.provider.getCategoriesByType(_selectedType);
+        _selectedCategory = categories.isNotEmpty ? categories.first : null;
       });
     }
   }
@@ -130,12 +127,20 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
       return;
     }
 
+    final selectedCategory = _selectedCategory;
+    if (selectedCategory == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.noCategoriesForType)),
+      );
+      return;
+    }
+
     final newTransaction = Transaction(
       id: widget.initialTransaction?.id ?? 'tx_${DateTime.now().millisecondsSinceEpoch}',
       title: _titleController.text.trim(),
       amount: amount,
       type: _selectedType,
-      category: _selectedCategory,
+      category: selectedCategory,
       date: _selectedDate,
       note: _noteController.text.trim().isEmpty ? null : _noteController.text.trim(),
       paymentMethod: _selectedPaymentMethod,
@@ -232,7 +237,7 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
               ),
               const SizedBox(height: 16),
 
-              // Segmented Button Jenis Uang (Cash / Digital)
+              // Segmented Button Jenis Uang (1. Cash, 2. ShopeePay, 3. Bank)
               Text(
                 l10n.paymentMethod,
                 style: theme.textTheme.labelLarge?.copyWith(
@@ -245,13 +250,18 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
                 segments: [
                   ButtonSegment<PaymentMethod>(
                     value: PaymentMethod.cash,
-                    label: Text(l10n.cash),
+                    label: Text(l10n.cashShort),
                     icon: const Icon(Icons.payments_rounded),
                   ),
                   ButtonSegment<PaymentMethod>(
-                    value: PaymentMethod.digital,
-                    label: Text(l10n.digital),
+                    value: PaymentMethod.shopeePay,
+                    label: Text(l10n.shopeePayShort),
                     icon: const Icon(Icons.account_balance_wallet_rounded),
+                  ),
+                  ButtonSegment<PaymentMethod>(
+                    value: PaymentMethod.bank,
+                    label: Text(l10n.bankShort),
+                    icon: const Icon(Icons.account_balance_rounded),
                   ),
                 ],
                 selected: {_selectedPaymentMethod},
@@ -261,12 +271,16 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
                   });
                 },
                 style: SegmentedButton.styleFrom(
-                  selectedBackgroundColor: _selectedPaymentMethod == PaymentMethod.cash
-                      ? const Color(0xFF2E7D32).withValues(alpha: 0.15)
-                      : const Color(0xFF1565C0).withValues(alpha: 0.15),
-                  selectedForegroundColor: _selectedPaymentMethod == PaymentMethod.cash
-                      ? const Color(0xFF2E7D32)
-                      : const Color(0xFF1565C0),
+                  selectedBackgroundColor: switch (_selectedPaymentMethod) {
+                    PaymentMethod.cash => const Color(0xFF2E7D32).withValues(alpha: 0.15),
+                    PaymentMethod.shopeePay => const Color(0xFFEE4D2D).withValues(alpha: 0.15),
+                    PaymentMethod.bank => const Color(0xFF1565C0).withValues(alpha: 0.15),
+                  },
+                  selectedForegroundColor: switch (_selectedPaymentMethod) {
+                    PaymentMethod.cash => const Color(0xFF2E7D32),
+                    PaymentMethod.shopeePay => const Color(0xFFEE4D2D),
+                    PaymentMethod.bank => const Color(0xFF1565C0),
+                  },
                 ),
               ),
               const SizedBox(height: 24),
@@ -358,35 +372,46 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: currentCategories.map((cat) {
-                  final isSelected = _selectedCategory.id == cat.id;
-                  return ChoiceChip(
-                    avatar: Icon(
-                      cat.icon,
-                      size: 18,
-                      color: isSelected ? colorScheme.onPrimary : cat.color,
+              if (currentCategories.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(
+                    l10n.noCategoriesForType,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.error,
                     ),
-                    label: Text(cat.localized(context)),
-                    selected: isSelected,
-                    selectedColor: colorScheme.primary,
-                    labelStyle: TextStyle(
-                      color: isSelected ? colorScheme.onPrimary : colorScheme.onSurface,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                    ),
-                    onSelected: (selected) {
-                      if (selected) {
-                        setState(() => _selectedCategory = cat);
-                      }
-                    },
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  );
-                }).toList(),
-              ),
+                  ),
+                )
+              else
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: currentCategories.map((cat) {
+                    final isSelected = _selectedCategory?.id == cat.id;
+                    return ChoiceChip(
+                      avatar: Icon(
+                        cat.icon,
+                        size: 18,
+                        color: isSelected ? colorScheme.onPrimary : cat.color,
+                      ),
+                      label: Text(cat.localized(context)),
+                      selected: isSelected,
+                      selectedColor: colorScheme.primary,
+                      labelStyle: TextStyle(
+                        color: isSelected ? colorScheme.onPrimary : colorScheme.onSurface,
+                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      ),
+                      onSelected: (selected) {
+                        if (selected) {
+                          setState(() => _selectedCategory = cat);
+                        }
+                      },
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    );
+                  }).toList(),
+                ),
               const SizedBox(height: 24),
 
               // Pemilih Tanggal

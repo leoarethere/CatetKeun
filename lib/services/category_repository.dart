@@ -3,17 +3,27 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/category.dart';
 
-/// Repository untuk persistensi kategori custom (buatan user)
+/// Repository untuk persistensi kategori pengguna (termasuk kategori awal yang sudah tidak terkunci)
 class CategoryRepository {
   static const String _storageKey = 'custom_categories_v1';
+  static const String _seededKey = 'categories_seeded_v1';
 
-  /// Load semua kategori custom dari storage
+  /// Load semua kategori dari storage.
+  /// Pada first-run, kategori awal di-seed sebagai kategori yang bisa diedit/hapus.
   Future<List<TransactionCategory>> loadCustomCategories() async {
     final prefs = await SharedPreferences.getInstance();
     final jsonString = prefs.getString(_storageKey);
+    final wasSeeded = prefs.getBool(_seededKey) ?? false;
 
     if (jsonString == null || jsonString.isEmpty) {
-      return [];
+      if (wasSeeded) {
+        return [];
+      }
+      final seeded = TransactionCategory.allDefaultCategories
+          .map((c) => c.copyWith(isCustom: true))
+          .toList();
+      await saveCustomCategories(seeded);
+      return seeded;
     }
 
     try {
@@ -23,13 +33,22 @@ class CategoryRepository {
       for (final item in decodedList) {
         try {
           final cat = TransactionCategory.fromJson(item as Map<String, dynamic>);
-          // Hanya simpan yang benar-benar custom
-          if (cat.isCustom) {
-            categories.add(cat);
-          }
+          categories.add(cat.copyWith(isCustom: true));
         } catch (e) {
           debugPrint('Skip kategori rusak: $e');
         }
+      }
+
+      // Migrasi dari versi lama: tambahkan kategori bawaan yang belum ada
+      // sebagai kategori yang dapat diedit/dihapus.
+      if (!wasSeeded) {
+        final existingIds = categories.map((c) => c.id).toSet();
+        final toAdd = TransactionCategory.allDefaultCategories
+            .where((c) => !existingIds.contains(c.id))
+            .map((c) => c.copyWith(isCustom: true));
+        final merged = [...toAdd, ...categories];
+        await saveCustomCategories(merged);
+        return merged;
       }
 
       return categories;
@@ -39,13 +58,12 @@ class CategoryRepository {
     }
   }
 
-  /// Simpan semua kategori custom ke storage
+  /// Simpan semua kategori ke storage
   Future<void> saveCustomCategories(List<TransactionCategory> categories) async {
     final prefs = await SharedPreferences.getInstance();
-    // Hanya simpan yang custom
-    final customCategories = categories.where((c) => c.isCustom).toList();
-    final jsonList = customCategories.map((c) => c.toJson()).toList();
+    final jsonList = categories.map((c) => c.copyWith(isCustom: true).toJson()).toList();
     await prefs.setString(_storageKey, jsonEncode(jsonList));
+    await prefs.setBool(_seededKey, true);
   }
 
   /// Buat ID unik untuk kategori baru

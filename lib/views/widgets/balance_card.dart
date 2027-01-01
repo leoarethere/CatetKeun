@@ -20,8 +20,8 @@ class BalanceCard extends StatelessWidget {
     final expense = provider.currentMonthExpense;
 
     final cashBalance = provider.currentMonthCashBalance;
-
-    final digitalBalance = provider.currentMonthDigitalBalance;
+    final shopeePayBalance = provider.currentMonthShopeePayBalance;
+    final bankBalance = provider.currentMonthBankBalance;
 
     return Container(
       width: double.infinity,
@@ -102,27 +102,31 @@ class BalanceCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
 
-          // Tampilan 2 Kategori Uang: Cash vs Digital
-          Row(
+          // Tampilan Vertikal 3 Jenis Uang: 1. Cash, 2. ShopeePay, 3. Bank
+          Column(
             children: [
-              Expanded(
-                child: _buildWalletCard(
-                  context: context,
-                  title: l10n.cash,
-                  balance: cashBalance,
-                  icon: Icons.payments_rounded,
-                  accentColor: const Color(0xFF2E7D32),
-                ),
+              _buildWalletCard(
+                context: context,
+                title: l10n.cash,
+                balance: cashBalance,
+                icon: Icons.payments_rounded,
+                accentColor: const Color(0xFF2E7D32),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _buildWalletCard(
-                  context: context,
-                  title: l10n.digital,
-                  balance: digitalBalance,
-                  icon: Icons.account_balance_wallet_rounded,
-                  accentColor: const Color(0xFF1565C0),
-                ),
+              const SizedBox(height: 8),
+              _buildWalletCard(
+                context: context,
+                title: l10n.shopeePay,
+                balance: shopeePayBalance,
+                icon: Icons.account_balance_wallet_rounded,
+                accentColor: const Color(0xFFEE4D2D),
+              ),
+              const SizedBox(height: 8),
+              _buildWalletCard(
+                context: context,
+                title: l10n.bank,
+                balance: bankBalance,
+                icon: Icons.account_balance_rounded,
+                accentColor: const Color(0xFF1565C0),
               ),
             ],
           ),
@@ -172,53 +176,50 @@ class BalanceCard extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: isDark
             ? colorScheme.surface.withValues(alpha: 0.45)
             : colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: colorScheme.outlineVariant.withValues(alpha: 0.45),
           width: 1,
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: 0.15),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, size: 14, color: accentColor),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  title,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: accentColor.withValues(alpha: 0.15),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 16, color: accentColor),
           ),
-          const SizedBox(height: 6),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
+          const SizedBox(width: 10),
+          Expanded(
             child: Text(
-              CurrencyHelper.format(balance),
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: balance >= 0 ? colorScheme.onSurface : Colors.redAccent,
+              title,
+              style: theme.textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(
+                CurrencyHelper.format(balance),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: balance >= 0 ? colorScheme.onSurface : Colors.redAccent,
+                ),
               ),
             ),
           ),

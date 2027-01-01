@@ -117,65 +117,53 @@ class _CategoryList extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
 
-    final defaultCategories = type == TransactionType.income
-        ? TransactionCategory.defaultIncomeCategories
-        : TransactionCategory.defaultExpenseCategories;
+    return ListenableBuilder(
+      listenable: provider,
+      builder: (context, _) {
+        final categories = provider.getCategoriesByType(type);
 
-    final customCategories =
-        provider.customCategories.where((c) => c.type == type).toList();
-
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      children: [
-        // ==================== KATEGORI CUSTOM ====================
-        if (customCategories.isNotEmpty) ...[
-          Row(
-            children: [
-              Icon(Icons.star_rounded, size: 18, color: colorScheme.primary),
-              const SizedBox(width: 8),
-              Text(
-                l10n.yourCategories(customCategories.length),
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: colorScheme.primary,
+        if (categories.isEmpty) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                l10n.noCategoriesForType,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
                     ),
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ...customCategories.map((cat) => _CategoryTile(
-                provider: provider,
-                category: cat,
-                onEdit: () => _showEditDialog(context, cat),
-                onDelete: () => _confirmDelete(context, cat),
-              )),
-          const SizedBox(height: 20),
-        ],
-
-        // ==================== KATEGORI DEFAULT ====================
-        Row(
-          children: [
-            Icon(Icons.lock_outline_rounded,
-                size: 16, color: colorScheme.outline),
-            const SizedBox(width: 8),
-            Text(
-              l10n.defaultCategories(defaultCategories.length),
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
             ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        ...defaultCategories.map((cat) => _CategoryTile(
-              provider: provider,
-              category: cat,
-              isDefault: true,
-            )),
+          );
+        }
 
-        const SizedBox(height: 80), // Space untuk FAB
-      ],
+        return ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          children: [
+            Row(
+              children: [
+                Icon(Icons.category_rounded, size: 18, color: colorScheme.primary),
+                const SizedBox(width: 8),
+                Text(
+                  l10n.yourCategories(categories.length),
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.primary,
+                      ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ...categories.map((cat) => _CategoryTile(
+                  provider: provider,
+                  category: cat,
+                  onEdit: () => _showEditDialog(context, cat),
+                  onDelete: () => _confirmDelete(context, cat),
+                )),
+            const SizedBox(height: 80), // Space untuk FAB
+          ],
+        );
+      },
     );
   }
 
@@ -305,14 +293,12 @@ class _CategoryList extends StatelessWidget {
 class _CategoryTile extends StatelessWidget {
   final FinanceProvider provider;
   final TransactionCategory category;
-  final bool isDefault;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
   const _CategoryTile({
     required this.provider,
     required this.category,
-    this.isDefault = false,
     this.onEdit,
     this.onDelete,
   });
@@ -407,33 +393,26 @@ class _CategoryTile extends StatelessWidget {
             ),
 
             // Actions
-            if (!isDefault) ...[
-              IconButton(
-                icon: Icon(
-                  Icons.edit_outlined,
-                  size: 20,
-                  color: colorScheme.primary,
-                ),
-                onPressed: onEdit,
-                tooltip: l10n.edit,
+            IconButton(
+              icon: Icon(
+                Icons.edit_outlined,
+                size: 20,
+                color: colorScheme.primary,
               ),
-              IconButton(
-                icon: Icon(
-                  Icons.delete_outline_rounded,
-                  size: 20,
-                  color: usageCount > 0
-                      ? colorScheme.outline
-                      : colorScheme.error,
-                ),
-                onPressed: onDelete,
-                tooltip: usageCount > 0 ? l10n.categoryInUseTooltip : l10n.delete,
+              onPressed: onEdit,
+              tooltip: l10n.edit,
+            ),
+            IconButton(
+              icon: Icon(
+                Icons.delete_outline_rounded,
+                size: 20,
+                color: usageCount > 0
+                    ? colorScheme.outline
+                    : colorScheme.error,
               ),
-            ] else
-              Icon(
-                Icons.lock_outline_rounded,
-                size: 16,
-                color: colorScheme.outline,
-              ),
+              onPressed: onDelete,
+              tooltip: usageCount > 0 ? l10n.categoryInUseTooltip : l10n.delete,
+            ),
           ],
         ),
       ),

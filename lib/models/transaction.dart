@@ -2,7 +2,8 @@ import 'category.dart';
 
 enum PaymentMethod {
   cash,
-  digital;
+  shopeePay,
+  bank;
 }
 
 class Transaction {
@@ -82,11 +83,16 @@ class Transaction {
     final type = TransactionType.values.byName(json['type'] as String);
 
     PaymentMethod paymentMethod = PaymentMethod.cash;
-    if (json['paymentMethod'] != null) {
-      try {
-        paymentMethod = PaymentMethod.values.byName(json['paymentMethod'] as String);
-      } catch (_) {
-        paymentMethod = PaymentMethod.cash;
+    final rawMethod = json['paymentMethod'] as String?;
+    if (rawMethod != null) {
+      if (rawMethod == 'digital') {
+        paymentMethod = PaymentMethod.shopeePay;
+      } else {
+        try {
+          paymentMethod = PaymentMethod.values.byName(rawMethod);
+        } catch (_) {
+          paymentMethod = PaymentMethod.cash;
+        }
       }
     }
 

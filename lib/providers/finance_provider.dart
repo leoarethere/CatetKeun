@@ -64,8 +64,10 @@ class FinanceProvider extends ChangeNotifier {
   int? _cachedCurrentMonthExpense;
   int? _cachedCurrentMonthCashIncome;
   int? _cachedCurrentMonthCashExpense;
-  int? _cachedCurrentMonthDigitalIncome;
-  int? _cachedCurrentMonthDigitalExpense;
+  int? _cachedCurrentMonthShopeePayIncome;
+  int? _cachedCurrentMonthShopeePayExpense;
+  int? _cachedCurrentMonthBankIncome;
+  int? _cachedCurrentMonthBankExpense;
   int? _cachedTotalBalance;
 
   void _invalidateTransactionCache() {
@@ -75,8 +77,10 @@ class FinanceProvider extends ChangeNotifier {
     _cachedCurrentMonthExpense = null;
     _cachedCurrentMonthCashIncome = null;
     _cachedCurrentMonthCashExpense = null;
-    _cachedCurrentMonthDigitalIncome = null;
-    _cachedCurrentMonthDigitalExpense = null;
+    _cachedCurrentMonthShopeePayIncome = null;
+    _cachedCurrentMonthShopeePayExpense = null;
+    _cachedCurrentMonthBankIncome = null;
+    _cachedCurrentMonthBankExpense = null;
     _cachedTotalBalance = null;
   }
 
@@ -86,25 +90,32 @@ class FinanceProvider extends ChangeNotifier {
     int exp = 0;
     int cashInc = 0;
     int cashExp = 0;
-    int digInc = 0;
-    int digExp = 0;
+    int spayInc = 0;
+    int spayExp = 0;
+    int bankInc = 0;
+    int bankExp = 0;
 
     for (final t in currentMonthTransactions) {
       final isInc = t.type == TransactionType.income;
-      final isCash = t.paymentMethod == PaymentMethod.cash;
       if (isInc) {
         inc += t.amount;
-        if (isCash) {
-          cashInc += t.amount;
-        } else {
-          digInc += t.amount;
+        switch (t.paymentMethod) {
+          case PaymentMethod.cash:
+            cashInc += t.amount;
+          case PaymentMethod.shopeePay:
+            spayInc += t.amount;
+          case PaymentMethod.bank:
+            bankInc += t.amount;
         }
       } else {
         exp += t.amount;
-        if (isCash) {
-          cashExp += t.amount;
-        } else {
-          digExp += t.amount;
+        switch (t.paymentMethod) {
+          case PaymentMethod.cash:
+            cashExp += t.amount;
+          case PaymentMethod.shopeePay:
+            spayExp += t.amount;
+          case PaymentMethod.bank:
+            bankExp += t.amount;
         }
       }
     }
@@ -113,8 +124,10 @@ class FinanceProvider extends ChangeNotifier {
     _cachedCurrentMonthExpense = exp;
     _cachedCurrentMonthCashIncome = cashInc;
     _cachedCurrentMonthCashExpense = cashExp;
-    _cachedCurrentMonthDigitalIncome = digInc;
-    _cachedCurrentMonthDigitalExpense = digExp;
+    _cachedCurrentMonthShopeePayIncome = spayInc;
+    _cachedCurrentMonthShopeePayExpense = spayExp;
+    _cachedCurrentMonthBankIncome = bankInc;
+    _cachedCurrentMonthBankExpense = bankExp;
   }
 
   bool get isLoading => _isLoading;
@@ -422,28 +435,51 @@ class FinanceProvider extends ChangeNotifier {
     return totalInc - totalExp;
   }
 
-  // ==================== DIGITAL (UANG DIGITAL) ====================
+  // ==================== SHOPEEPAY (UANG SHOPEEPAY) ====================
 
-  int get currentMonthDigitalIncome {
+  int get currentMonthShopeePayIncome {
     _ensureMonthTotalsCached();
-    return _cachedCurrentMonthDigitalIncome!;
+    return _cachedCurrentMonthShopeePayIncome!;
   }
 
-  int get currentMonthDigitalExpense {
+  int get currentMonthShopeePayExpense {
     _ensureMonthTotalsCached();
-    return _cachedCurrentMonthDigitalExpense!;
+    return _cachedCurrentMonthShopeePayExpense!;
   }
 
-  int get currentMonthDigitalBalance => currentMonthDigitalIncome - currentMonthDigitalExpense;
+  int get currentMonthShopeePayBalance =>
+      currentMonthShopeePayIncome - currentMonthShopeePayExpense;
 
-  int get totalDigitalBalance {
-    final totalInc = _transactions
-        .where((t) => t.paymentMethod == PaymentMethod.digital && t.type == TransactionType.income)
-        .fold(0, (sum, t) => sum + t.amount);
-    final totalExp = _transactions
-        .where((t) => t.paymentMethod == PaymentMethod.digital && t.type == TransactionType.expense)
-        .fold(0, (sum, t) => sum + t.amount);
-    return totalInc - totalExp;
+  int get totalShopeePayBalance => _totalBalanceByMethod(PaymentMethod.shopeePay);
+
+  // ==================== BANK (UANG BANK) ====================
+
+  int get currentMonthBankIncome {
+    _ensureMonthTotalsCached();
+    return _cachedCurrentMonthBankIncome!;
+  }
+
+  int get currentMonthBankExpense {
+    _ensureMonthTotalsCached();
+    return _cachedCurrentMonthBankExpense!;
+  }
+
+  int get currentMonthBankBalance =>
+      currentMonthBankIncome - currentMonthBankExpense;
+
+  int get totalBankBalance => _totalBalanceByMethod(PaymentMethod.bank);
+
+  int _totalBalanceByMethod(PaymentMethod method) {
+    int balance = 0;
+    for (final t in _transactions) {
+      if (t.paymentMethod != method) continue;
+      if (t.type == TransactionType.income) {
+        balance += t.amount;
+      } else {
+        balance -= t.amount;
+      }
+    }
+    return balance;
   }
 
   // Statistik Kategori untuk Pengeluaran bulan ini
@@ -518,15 +554,9 @@ class FinanceProvider extends ChangeNotifier {
 
   // ==================== KATEGORI ====================
 
-  /// Semua kategori (default + custom) berdasarkan tipe
+  /// Semua kategori berdasarkan tipe (seluruh kategori sekarang dapat dikelola user)
   List<TransactionCategory> getCategoriesByType(TransactionType type) {
-    final defaults = type == TransactionType.income
-        ? TransactionCategory.defaultIncomeCategories
-        : TransactionCategory.defaultExpenseCategories;
-    
-    final customs = _customCategories.where((c) => c.type == type).toList();
-    
-    return [...defaults, ...customs];
+    return _customCategories.where((c) => c.type == type).toList();
   }
 
   /// Dapatkan kategori by ID (termasuk custom)
@@ -542,14 +572,7 @@ class FinanceProvider extends ChangeNotifier {
   /// Cek apakah kategori bisa dihapus
   /// Returns: [CategoryDeleteCheck] dengan `error == null` jika boleh dihapus.
   CategoryDeleteCheck canDeleteCategory(TransactionCategory category) {
-    // Kategori default tidak bisa dihapus
-    if (!category.isCustom) {
-      return const CategoryDeleteCheck(
-        error: CategoryError.defaultCategoryCannotDelete,
-      );
-    }
-
-    // Cek apakah masih dipakai
+    // Cek apakah masih dipakai transaksi
     final usageCount = getCategoryUsageCount(category.id);
     if (usageCount > 0) {
       return CategoryDeleteCheck(
@@ -585,12 +608,8 @@ class FinanceProvider extends ChangeNotifier {
     return newCategory;
   }
 
-  /// Update kategori custom yang sudah ada
+  /// Update kategori yang sudah ada
   Future<void> updateCategory(TransactionCategory category) async {
-    if (!category.isCustom) {
-      throw const CategoryException(CategoryError.defaultCategoryCannotEdit);
-    }
-
     final index = _customCategories.indexWhere((c) => c.id == category.id);
     if (index != -1) {
       _customCategories[index] = category;
@@ -646,13 +665,10 @@ class FinanceProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Cari kategori (default maupun custom) berdasarkan ID.
-  /// Return null jika ID sudah tidak dikenal.
+  /// Cari kategori berdasarkan ID di daftar kategori aktif.
+  /// Return null jika ID sudah tidak dikenal / sudah dihapus.
   TransactionCategory? _findCategoryOrNull(String id) {
     for (final c in _customCategories) {
-      if (c.id == id) return c;
-    }
-    for (final c in TransactionCategory.allDefaultCategories) {
       if (c.id == id) return c;
     }
     return null;

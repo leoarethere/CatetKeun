@@ -743,23 +743,36 @@ class AppLocalizationsId extends AppLocalizations {
   String get cash => 'Uang Cash';
 
   @override
-  String get digital => 'Uang Digital';
+  String get shopeePay => 'Uang ShopeePay';
+
+  @override
+  String get bank => 'Uang Bank';
 
   @override
   String get cashShort => 'Cash';
 
   @override
-  String get digitalShort => 'Digital';
+  String get shopeePayShort => 'ShopeePay';
+
+  @override
+  String get bankShort => 'Bank';
 
   @override
   String get cashBalance => 'Saldo Cash';
 
   @override
-  String get digitalBalance => 'Saldo Digital';
+  String get shopeePayBalance => 'Saldo ShopeePay';
+
+  @override
+  String get bankBalance => 'Saldo Bank';
 
   @override
   String get grandTotalBalance => 'Total Keseluruhan';
 
   @override
   String get filterAllWallets => 'Semua Saldo';
+
+  @override
+  String get noCategoriesForType =>
+      'Belum ada kategori untuk tipe ini. Silakan tambah di menu Kelola Kategori.';
 }

@@ -456,7 +456,10 @@ void main() {
       await provider.reloadData();
 
       expect(provider.allTransactions.length, 1);
-      expect(provider.customCategories.single.id, custom.id);
+      expect(
+        provider.customCategories.any((c) => c.id == custom.id),
+        isTrue,
+      );
       // Kategori custom ter-resolve, bukan jatuh ke "Lainnya".
       expect(provider.allTransactions.single.category.id, custom.id);
       expect(provider.getCategoryUsageCount(custom.id), 1);
