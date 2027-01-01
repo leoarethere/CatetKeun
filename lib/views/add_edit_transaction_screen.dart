@@ -287,6 +287,10 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
                         label: Text(w.name),
                         selected: isSelected,
                         selectedColor: displayColor,
+                        // Centang selalu hijau (bukan abu-abu bawaan Material 3).
+                        // Gunakan hijau terang agar tetap kontras di atas warna
+                        // dompet yang gelap (mis. Cash hijau tua).
+                        checkmarkColor: Colors.greenAccent,
                         labelStyle: TextStyle(
                           color: isSelected
                               ? colorScheme.onPrimary
