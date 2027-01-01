@@ -772,4 +772,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noCategoriesForType =>
       'No categories for this type yet. Please add one in Manage Categories.';
+
+  @override
+  String get walletBreakdown => 'Breakdown by Wallet';
+
+  @override
+  String get proportionPerWallet => 'Proportion by Wallet';
 }

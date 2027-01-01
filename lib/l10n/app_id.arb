@@ -447,5 +447,7 @@
   "bankBalance": "Saldo Bank",
   "grandTotalBalance": "Total Keseluruhan",
   "filterAllWallets": "Semua Saldo",
-  "noCategoriesForType": "Belum ada kategori untuk tipe ini. Silakan tambah di menu Kelola Kategori."
+  "noCategoriesForType": "Belum ada kategori untuk tipe ini. Silakan tambah di menu Kelola Kategori.",
+  "walletBreakdown": "Rincian per Jenis Uang",
+  "proportionPerWallet": "Proporsi per Jenis Uang"
 }

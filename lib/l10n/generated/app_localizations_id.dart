@@ -775,4 +775,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get noCategoriesForType =>
       'Belum ada kategori untuk tipe ini. Silakan tambah di menu Kelola Kategori.';
+
+  @override
+  String get walletBreakdown => 'Rincian per Jenis Uang';
+
+  @override
+  String get proportionPerWallet => 'Proporsi per Jenis Uang';
 }

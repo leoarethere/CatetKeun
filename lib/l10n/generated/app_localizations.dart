@@ -1447,6 +1447,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Belum ada kategori untuk tipe ini. Silakan tambah di menu Kelola Kategori.'**
   String get noCategoriesForType;
+
+  /// No description provided for @walletBreakdown.
+  ///
+  /// In id, this message translates to:
+  /// **'Rincian per Jenis Uang'**
+  String get walletBreakdown;
+
+  /// No description provided for @proportionPerWallet.
+  ///
+  /// In id, this message translates to:
+  /// **'Proporsi per Jenis Uang'**
+  String get proportionPerWallet;
 }
 
 class _AppLocalizationsDelegate

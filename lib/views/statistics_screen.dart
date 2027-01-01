@@ -1,8 +1,10 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../l10n/category_l10n.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../models/budget.dart';
 import '../models/category.dart';
+import '../models/transaction.dart';
 import '../providers/finance_provider.dart';
 import '../utils/currency_helper.dart';
 import '../utils/date_helper.dart';
@@ -200,6 +202,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
             // ============ KONTEN: LIST atau CHART ============
             if (_statsView == StatsView.list) ...[
+              if (totalAmount > 0) ...[
+                _buildWalletListSection(context, isExpense, totalAmount),
+                const SizedBox(height: 20),
+              ],
               Text(
                 l10n.categoryBreakdown,
                 style: theme.textTheme.titleMedium?.copyWith(
@@ -349,6 +355,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     isExpense: isExpense,
                   ),
                 ),
+                const SizedBox(height: 24),
+                _buildWalletChartSection(context, isExpense, totalAmount),
                 const SizedBox(height: 28),
               ],
 
@@ -415,6 +423,285 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  List<({String label, IconData icon, Color color, int amount, int count, double percentage})>
+      _computeWalletStats(BuildContext context, bool isExpense, int totalAmount) {
+    final l10n = AppLocalizations.of(context)!;
+    final provider = widget.provider;
+    final targetType = isExpense ? TransactionType.expense : TransactionType.income;
+
+    int countFor(PaymentMethod method) {
+      int c = 0;
+      for (final t in provider.currentMonthTransactions) {
+        if (t.type == targetType && t.paymentMethod == method) c++;
+      }
+      return c;
+    }
+
+    final specs = [
+      (
+        method: PaymentMethod.cash,
+        label: l10n.cashShort,
+        icon: Icons.payments_rounded,
+        color: const Color(0xFF2E7D32),
+        amount: isExpense
+            ? provider.currentMonthCashExpense
+            : provider.currentMonthCashIncome,
+      ),
+      (
+        method: PaymentMethod.shopeePay,
+        label: l10n.shopeePayShort,
+        icon: Icons.account_balance_wallet_rounded,
+        color: const Color(0xFFEE4D2D),
+        amount: isExpense
+            ? provider.currentMonthShopeePayExpense
+            : provider.currentMonthShopeePayIncome,
+      ),
+      (
+        method: PaymentMethod.bank,
+        label: l10n.bankShort,
+        icon: Icons.account_balance_rounded,
+        color: const Color(0xFF1565C0),
+        amount: isExpense
+            ? provider.currentMonthBankExpense
+            : provider.currentMonthBankIncome,
+      ),
+    ];
+
+    return specs.map((s) {
+      final pct = totalAmount == 0 ? 0.0 : (s.amount / totalAmount) * 100.0;
+      return (
+        label: s.label,
+        icon: s.icon,
+        color: s.color,
+        amount: s.amount,
+        count: countFor(s.method),
+        percentage: pct,
+      );
+    }).toList();
+  }
+
+  Widget _buildWalletListSection(
+    BuildContext context,
+    bool isExpense,
+    int totalAmount,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final wallets = _computeWalletStats(context, isExpense, totalAmount);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.walletBreakdown,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          elevation: 0,
+          margin: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(
+              color: colorScheme.outlineVariant.withValues(alpha: 0.3),
+            ),
+          ),
+          color: colorScheme.surfaceContainerLowest,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                for (int i = 0; i < wallets.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: wallets[i].color.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          wallets[i].icon,
+                          color: wallets[i].color,
+                          size: 18,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              wallets[i].label,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              l10n.categoryTransactionCount(wallets[i].count),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.outline,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            CurrencyHelper.format(wallets[i].amount),
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colorScheme.surfaceContainerHighest,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              '${wallets[i].percentage.toStringAsFixed(1)}%',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: colorScheme.primary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: (wallets[i].percentage / 100.0).clamp(0.0, 1.0),
+                      minHeight: 7,
+                      backgroundColor: colorScheme.surfaceContainerHighest,
+                      valueColor: AlwaysStoppedAnimation<Color>(wallets[i].color),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildWalletChartSection(
+    BuildContext context,
+    bool isExpense,
+    int totalAmount,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final wallets = _computeWalletStats(context, isExpense, totalAmount);
+    final nonZero = wallets.where((w) => w.amount > 0).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.proportionPerWallet,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 16),
+        RepaintBoundary(
+          child: Card(
+            elevation: 0,
+            margin: EdgeInsets.zero,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(
+                color: colorScheme.outlineVariant.withValues(alpha: 0.3),
+              ),
+            ),
+            color: colorScheme.surfaceContainerLowest,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 120,
+                    height: 120,
+                    child: PieChart(
+                      PieChartData(
+                        centerSpaceRadius: 30,
+                        sectionsSpace: 2,
+                        sections: nonZero.map((w) {
+                          return PieChartSectionData(
+                            value: w.amount.toDouble(),
+                            color: w.color,
+                            radius: 26,
+                            showTitle: false,
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: wallets.map((w) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 10,
+                                height: 10,
+                                decoration: BoxDecoration(
+                                  color: w.color,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  w.label,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              Text(
+                                '${w.percentage.toStringAsFixed(0)}%',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: colorScheme.outline,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

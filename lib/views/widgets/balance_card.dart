@@ -107,7 +107,7 @@ class BalanceCard extends StatelessWidget {
             children: [
               _buildWalletCard(
                 context: context,
-                title: l10n.cash,
+                title: l10n.cashShort,
                 balance: cashBalance,
                 icon: Icons.payments_rounded,
                 accentColor: const Color(0xFF2E7D32),
@@ -115,7 +115,7 @@ class BalanceCard extends StatelessWidget {
               const SizedBox(height: 8),
               _buildWalletCard(
                 context: context,
-                title: l10n.shopeePay,
+                title: l10n.shopeePayShort,
                 balance: shopeePayBalance,
                 icon: Icons.account_balance_wallet_rounded,
                 accentColor: const Color(0xFFEE4D2D),
@@ -123,7 +123,7 @@ class BalanceCard extends StatelessWidget {
               const SizedBox(height: 8),
               _buildWalletCard(
                 context: context,
-                title: l10n.bank,
+                title: l10n.bankShort,
                 balance: bankBalance,
                 icon: Icons.account_balance_rounded,
                 accentColor: const Color(0xFF1565C0),

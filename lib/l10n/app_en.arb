@@ -447,5 +447,7 @@
   "bankBalance": "Bank Balance",
   "grandTotalBalance": "Grand Total",
   "filterAllWallets": "All Wallets",
-  "noCategoriesForType": "No categories for this type yet. Please add one in Manage Categories."
+  "noCategoriesForType": "No categories for this type yet. Please add one in Manage Categories.",
+  "walletBreakdown": "Breakdown by Wallet",
+  "proportionPerWallet": "Proportion by Wallet"
 }
