@@ -118,7 +118,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                     title: cat.localized(context),
                     icon: cat.icon,
                     progress: p,
-                    color: cat.color,
+                    color: cat.adaptiveColor(context),
                     onEdit: () =>
                         _showBudgetDialog(context, categoryId: cat.id),
                   );
@@ -470,10 +470,14 @@ class _CategoryBudgetPickerDialog extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: cat.color.withValues(alpha: 0.15),
+                      color: cat.adaptiveColor(context).withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Icon(cat.icon, color: cat.color, size: 20),
+                    child: Icon(
+                      cat.icon,
+                      color: cat.adaptiveColor(context),
+                      size: 20,
+                    ),
                   ),
                   title: Text(
                     cat.localized(context),

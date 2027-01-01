@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:catat_keuangan/models/category.dart';
@@ -255,6 +256,15 @@ void main() {
 
       await provider.deleteCategory(target.id);
       expect(provider.hasCategory(target.id), isFalse);
+    });
+
+    test('Category adaptive color brightens dark colors in dark mode', () {
+      const darkBase = Color(0xFF3949AB); // Indigo 600
+      final lightResolved = TransactionCategory.adaptColor(darkBase, Brightness.light);
+      final darkResolved = TransactionCategory.adaptColor(darkBase, Brightness.dark);
+
+      expect(lightResolved, darkBase);
+      expect(HSLColor.fromColor(darkResolved).lightness, greaterThanOrEqualTo(0.67));
     });
   });
 }

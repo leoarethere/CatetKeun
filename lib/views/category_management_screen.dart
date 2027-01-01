@@ -90,14 +90,18 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen>
     );
 
     if (result != null && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context)!.categoryAdded(result.name),
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!
+                  .categoryAdded(result.localized(context)),
+            ),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
           ),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+        );
     }
   }
 }
@@ -175,40 +179,50 @@ class _CategoryList extends StatelessWidget {
         provider: provider,
         type: category.type,
         initialCategory: category,
+        initialName: category.localized(context),
       ),
     );
 
     if (result != null && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context)!.categoryUpdated(result.name),
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!
+                  .categoryUpdated(result.localized(context)),
+            ),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
           ),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+        );
     }
   }
 
   Future<void> _confirmDelete(
       BuildContext context, TransactionCategory category) async {
     final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final displayName = category.localized(context);
 
     // Cek apakah bisa dihapus
     final check = provider.canDeleteCategory(category);
     if (!check.canDelete) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            categoryErrorMessage(
-              l10n,
-              CategoryException(check.error!, usageCount: check.usageCount),
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              categoryErrorMessage(
+                l10n,
+                CategoryException(check.error!, usageCount: check.usageCount),
+              ),
             ),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
           ),
-          backgroundColor: Colors.red,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+        );
       return;
     }
 
@@ -221,22 +235,24 @@ class _CategoryList extends StatelessWidget {
           size: 48,
         ),
         title: Text(l10n.deleteCategoryTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              l10n.deleteCategoryMessage(category.name),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.deleteCategoryUnusedInfo,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-              textAlign: TextAlign.center,
-            ),
-          ],
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.deleteCategoryMessage(displayName),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.deleteCategoryUnusedInfo,
+                style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(ctx).colorScheme.onSurfaceVariant,
+                    ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -254,37 +270,30 @@ class _CategoryList extends StatelessWidget {
       ),
     );
 
-    if (confirmed == true && context.mounted) {
-      final messenger = ScaffoldMessenger.of(context);
-      final navContext = context;
-      try {
-        await provider.deleteCategory(category.id);
-        if (navContext.mounted) {
-          messenger.showSnackBar(
-            SnackBar(
-              content: Text(
-                AppLocalizations.of(navContext)!.categoryDeleted(category.name),
-              ),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        }
-      } catch (e) {
-        if (navContext.mounted) {
-          messenger.showSnackBar(
-            SnackBar(
-              content: Text(
-                categoryDeleteErrorMessage(
-                  AppLocalizations.of(navContext)!,
-                  e,
-                ),
-              ),
-              backgroundColor: Colors.red,
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        }
-      }
+    if (confirmed != true) return;
+
+    try {
+      await provider.deleteCategory(category.id);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(l10n.categoryDeleted(displayName)),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+    } catch (e) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(categoryDeleteErrorMessage(l10n, e)),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
+          ),
+        );
     }
   }
 }
@@ -330,12 +339,12 @@ class _CategoryTile extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: category.color.withValues(alpha: 0.15),
+                color: category.adaptiveColor(context).withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
                 category.icon,
-                color: category.color,
+                color: category.adaptiveColor(context),
                 size: 20,
               ),
             ),
@@ -425,11 +434,13 @@ class _CategoryFormDialog extends StatefulWidget {
   final FinanceProvider provider;
   final TransactionType type;
   final TransactionCategory? initialCategory;
+  final String? initialName;
 
   const _CategoryFormDialog({
     required this.provider,
     required this.type,
     this.initialCategory,
+    this.initialName,
   });
 
   @override
@@ -468,7 +479,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(
-      text: widget.initialCategory?.name ?? '',
+      text: widget.initialName ?? widget.initialCategory?.name ?? '',
     );
     _selectedIcon = widget.initialCategory?.icon ?? Icons.category_rounded;
     _selectedColor = widget.initialCategory?.color ?? _availableColors.first;
@@ -505,14 +516,18 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              categoryErrorMessage(AppLocalizations.of(context)!, e),
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                categoryErrorMessage(AppLocalizations.of(context)!, e),
+              ),
+              backgroundColor: Colors.red,
+              behavior: SnackBarBehavior.floating,
+              duration: const Duration(seconds: 3),
             ),
-            backgroundColor: Colors.red,
-          ),
-        );
+          );
       }
     }
   }
@@ -534,18 +549,26 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
             children: [
               // Preview
               Center(
-                child: Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    color: _selectedColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(
-                    _selectedIcon,
-                    color: _selectedColor,
-                    size: 32,
-                  ),
+                child: Builder(
+                  builder: (_) {
+                    final displayColor = TransactionCategory.adaptColor(
+                      _selectedColor,
+                      theme.brightness,
+                    );
+                    return Container(
+                      width: 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        color: displayColor.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Icon(
+                        _selectedIcon,
+                        color: displayColor,
+                        size: 32,
+                      ),
+                    );
+                  },
                 ),
               ),
               const SizedBox(height: 20),
@@ -604,6 +627,11 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
                     final icon = _availableIcons[index];
                     final isSelected = icon == _selectedIcon;
 
+                    final selectedDisplayColor = TransactionCategory.adaptColor(
+                      _selectedColor,
+                      theme.brightness,
+                    );
+
                     return InkWell(
                       onTap: () => setState(() => _selectedIcon = icon),
                       borderRadius: BorderRadius.circular(8),
@@ -612,7 +640,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
                         margin: const EdgeInsets.symmetric(vertical: 4),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? _selectedColor.withValues(alpha: 0.2)
+                              ? selectedDisplayColor.withValues(alpha: 0.2)
                               : null,
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -620,7 +648,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
                           icon,
                           size: 24,
                           color: isSelected
-                              ? _selectedColor
+                              ? selectedDisplayColor
                               : colorScheme.onSurfaceVariant,
                         ),
                       ),
@@ -643,6 +671,10 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
                 runSpacing: 8,
                 children: _availableColors.map((color) {
                   final isSelected = color == _selectedColor;
+                  final displayColor = TransactionCategory.adaptColor(
+                    color,
+                    theme.brightness,
+                  );
 
                   return InkWell(
                     onTap: () => setState(() => _selectedColor = color),
@@ -651,7 +683,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
-                        color: color,
+                        color: displayColor,
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: isSelected
@@ -662,7 +694,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
                         boxShadow: isSelected
                             ? [
                                 BoxShadow(
-                                  color: color.withValues(alpha: 0.4),
+                                  color: displayColor.withValues(alpha: 0.4),
                                   blurRadius: 8,
                                   spreadRadius: 2,
                                 ),

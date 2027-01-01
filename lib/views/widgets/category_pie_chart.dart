@@ -99,7 +99,7 @@ class _CategoryPieChartState extends State<CategoryPieChart> {
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: activeStat != null
-                          ? activeStat.category.color
+                          ? activeStat.category.adaptiveColor(context)
                           : colorScheme.onSurfaceVariant,
                     ),
                   ),
@@ -145,7 +145,9 @@ class _CategoryPieChartState extends State<CategoryPieChart> {
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? stat.category.color.withValues(alpha: 0.15)
+                      ? stat.category
+                          .adaptiveColor(context)
+                          .withValues(alpha: 0.15)
                       : null,
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -156,7 +158,7 @@ class _CategoryPieChartState extends State<CategoryPieChart> {
                       width: 10,
                       height: 10,
                       decoration: BoxDecoration(
-                        color: stat.category.color,
+                        color: stat.category.adaptiveColor(context),
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -194,7 +196,7 @@ class _CategoryPieChartState extends State<CategoryPieChart> {
       final radius = isTouched ? 58.0 : 48.0;
 
       return PieChartSectionData(
-        color: stat.category.color,
+        color: stat.category.adaptiveColor(context),
         value: stat.percentage,
         title: '',
         showTitle: false,
@@ -202,7 +204,7 @@ class _CategoryPieChartState extends State<CategoryPieChart> {
         badgeWidget: isTouched
             ? _BadgeWidget(
                 text: '${stat.percentage.toStringAsFixed(0)}%',
-                color: stat.category.color,
+                color: stat.category.adaptiveColor(context),
               )
             : null,
         badgePositionPercentageOffset: .98,

@@ -86,17 +86,19 @@ class TransactionItemTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
               children: [
-                // Category Icon
+                  // Category Icon
                 Container(
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: transaction.category.color.withValues(alpha: 0.14),
+                    color: transaction.category
+                        .adaptiveColor(context)
+                        .withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(
                     transaction.category.icon,
-                    color: transaction.category.color,
+                    color: transaction.category.adaptiveColor(context),
                     size: 22,
                   ),
                 ),

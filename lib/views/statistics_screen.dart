@@ -246,13 +246,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                                 width: 40,
                                 height: 40,
                                 decoration: BoxDecoration(
-                                  color: stat.category.color
+                                  color: stat.category
+                                      .adaptiveColor(context)
                                       .withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Icon(
                                   stat.category.icon,
-                                  color: stat.category.color,
+                                  color: stat.category.adaptiveColor(context),
                                   size: 20,
                                 ),
                               ),
@@ -320,7 +321,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                               backgroundColor:
                                   colorScheme.surfaceContainerHighest,
                               valueColor: AlwaysStoppedAnimation<Color>(
-                                stat.category.color,
+                                stat.category.adaptiveColor(context),
                               ),
                             ),
                           ),
@@ -781,7 +782,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           progress: p,
           label: cat.localized(context),
           icon: cat.icon,
-          color: cat.color,
+          color: cat.adaptiveColor(context),
         );
       }),
 

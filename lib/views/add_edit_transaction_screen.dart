@@ -392,7 +392,9 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
                       avatar: Icon(
                         cat.icon,
                         size: 18,
-                        color: isSelected ? colorScheme.onPrimary : cat.color,
+                        color: isSelected
+                            ? colorScheme.onPrimary
+                            : cat.adaptiveColor(context),
                       ),
                       label: Text(cat.localized(context)),
                       selected: isSelected,

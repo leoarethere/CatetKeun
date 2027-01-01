@@ -115,6 +115,25 @@ class TransactionCategory {
     this.isCustom = false,
   });
 
+  /// Mengembalikan warna kategori yang disesuaikan dengan tema (terang/gelap).
+  /// Pada mode gelap, warna yang terlalu gelap dinaikkan lightness-nya agar
+  /// tetap kontras dan mudah dibaca.
+  Color adaptiveColor(BuildContext context) {
+    return adaptColor(color, Theme.of(context).brightness);
+  }
+
+  /// Menyesuaikan [baseColor] agar kontras pada [brightness] tertentu.
+  static Color adaptColor(Color baseColor, Brightness brightness) {
+    if (brightness == Brightness.light) return baseColor;
+    final hsl = HSLColor.fromColor(baseColor);
+    final adjustedLightness = hsl.lightness < 0.68 ? 0.68 : hsl.lightness;
+    final adjustedSaturation = (hsl.saturation * 0.90).clamp(0.0, 1.0);
+    return hsl
+        .withLightness(adjustedLightness)
+        .withSaturation(adjustedSaturation)
+        .toColor();
+  }
+
   TransactionCategory copyWith({
     String? id,
     String? name,
